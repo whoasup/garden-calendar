@@ -97,3 +97,21 @@ export function addDays(date: string, days: number) {
     .toISOString()
     .slice(0, 10);
 }
+export const correction = z.strictObject({ wateredOn: iso });
+export const logInput = correction.extend({
+  mode: z.enum(["today", "manual"]),
+});
+export const wateringEvent = z.strictObject({
+  id: z.uuid(),
+  wateredOn: iso,
+  createdAt: z.iso.datetime(),
+});
+export const history = z.strictObject({
+  items: z.array(wateringEvent).min(1),
+  version: z.int().positive(),
+});
+export const logResult = z.strictObject({
+  plant,
+  event: wateringEvent,
+  created: z.boolean(),
+});
