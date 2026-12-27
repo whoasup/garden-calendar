@@ -6,6 +6,8 @@ import { translator } from "./locale";
 const base =
   process.env.INTERNAL_API_BASE_URL || "http://127.0.0.1:3001/api/v1";
 export async function read<T>(url: string, schema: z.ZodType<T>) {
+  if (!/^http:\/\/(?:api|127\.0\.0\.1|localhost):3001\/api\/v1$/.test(base))
+    throw Error("Invalid INTERNAL_API_BASE_URL");
   const jar = await cookies(),
     name = tokenName(
       process.env.NODE_ENV === "production" &&

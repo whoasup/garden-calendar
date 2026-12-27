@@ -1,0 +1,101 @@
+name: garden-calendar
+x-logs: &logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+x-env: &shared
+  APP_ORIGIN: https://${APP_DOMAIN:?Set APP_DOMAIN}
+  APP_TIME_ZONE: Europe/Moscow
+  NODE_ENV: production
+x-api: &api
+  image: ${API_IMAGE:-garden-api:local}
+  build: {context: ., target: api}
+  logging: *logs
+  depends_on:
+    db: {condition: service_healthy}
+services:
+  db:
+    image: ${PG_IMAGE:-postgres:17-bookworm}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: garden
+      POSTGRES_USER: garden_admin
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./infra/initdb.sh:/docker-entrypoint-initdb.d/10-garden.sh:ro
+    secrets: [postgres, migrator, runtime]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U garden_admin -d garden"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+    logging: *logs
+  migrate:
+    <<: *api
+    command: ["node","dist/apps/api/cli.js","migrate"]
+    environment:
+      <<: *shared
+      MIGRATION_DATABASE_URL_FILE: /run/secrets/migration_url
+    secrets: [migration_url]
+    networks: [data]
+  api:
+    <<: *api
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      db: {condition: service_healthy}
+    environment:
+      <<: *shared
+      DATABASE_URL_FILE: /run/secrets/runtime_url
+      OWNER_LOGIN: ${OWNER_LOGIN:-owner}
+    secrets: [runtime_url]
+    networks: [app, data]
+    healthcheck:
+      test: ["CMD", "node","-e","fetch('http://127.0.0.1:3001/api/v1/health/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+    logging: *logs
+  web:
+    image: ${WEB_IMAGE:-garden-web:local}
+    build: {context: ., target: web}
+    restart: unless-stopped
+    environment:
+      <<: *shared
+      INTERNAL_API_BASE_URL: http://api:3001/api/v1
+    networks: [app]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/en').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      retries: 12
+    logging: *logs
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    restart: unless-stopped
+    depends_on:
+      web: {condition: service_healthy}
+    environment: {APP_DOMAIN: "${APP_DOMAIN:?Set APP_DOMAIN}"}
+    ports: ["80:80","443:443"]
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+      - settings:/config
+    networks: [app, edge]
+    logging: *logs
+networks:
+  app: {internal: true}
+  data: {internal: true}
+  edge: {}
+volumes:
+  pg: {}
+  tls: {}
+  settings: {}
+secrets:
+  postgres: {file: ./secrets/postgres}
+  migrator: {file: ./secrets/migrator}
+  runtime: {file: ./secrets/runtime}
+  migration_url: {file: ./secrets/migration_url}
+  runtime_url: {file: ./secrets/runtime_url}
