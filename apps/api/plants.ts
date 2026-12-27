@@ -18,10 +18,10 @@ const columns = `p.id,p.name,p.icon,p.description,p.version,p.interval_days AS "
 const from = `FROM plants p JOIN plant_overview($1::date) o ON p.id=o.plant_id WHERE p.owner_id=1`;
 export async function summary(db: Pool | PoolClient, id: string, day: string) {
   const row = (
-    await db.query(`SELECT ${columns},'' AS "careNotes" ${from} AND p.id=$2`, [
-      day,
-      id,
-    ])
+    await db.query(
+      `SELECT ${columns},p.care_notes AS "careNotes" ${from} AND p.id=$2`,
+      [day, id],
+    )
   ).rows[0];
   if (!row) throw new Failure(404, "NOT_FOUND");
   return detail.parse(row);
@@ -110,15 +110,22 @@ export function plants(app: Express, db: Pool, now = () => new Date()) {
   });
   app.patch(item, async (req, res) => {
     const id = z.uuid().parse(req.params.id),
-      body = edit.omit({ careNotes: true }).parse(req.body),
+      body = edit.parse(req.body),
       want = expected(req);
     res.json(
       await atomic(db, async (c) => {
         current(want, await lock(c, id));
         await c.query(
-          `UPDATE plants SET name=$1,description=$2,icon=$3,interval_days=$4,version=version+1,updated_at=now()
- WHERE id=$5 AND (name,description,icon,interval_days) IS DISTINCT FROM ($1,$2,$3,$4)`,
-          [body.name, body.description, body.icon, body.intervalDays, id],
+          `UPDATE plants SET name=$1,description=$2,icon=$3,interval_days=$4,care_notes=COALESCE($6,care_notes),version=version+1,updated_at=now()
+ WHERE id=$5 AND (name,description,icon,interval_days,care_notes) IS DISTINCT FROM ($1,$2,$3,$4,COALESCE($6,care_notes))`,
+          [
+            body.name,
+            body.description,
+            body.icon,
+            body.intervalDays,
+            id,
+            body.careNotes,
+          ],
         );
         return summary(c, id, calendar(now()).today);
       }),

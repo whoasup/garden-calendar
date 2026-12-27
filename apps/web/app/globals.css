@@ -877,3 +877,58 @@ dl > div.row {
     gap: 16px;
   }
 }
+.wiki {
+  max-width: 960px;
+  gap: 25px;
+}
+.entry {
+  max-width: 820px;
+  overflow-wrap: anywhere;
+}
+.entry h1 {
+  font-size: clamp(1.65rem, 3.5vw, 2.3rem);
+}
+.entry article {
+  gap: 24px;
+}
+.details {
+  background: var(--base);
+  padding: 18px;
+  border-radius: 16px;
+  font-size: 1rem;
+}
+.details > div + div {
+  margin-top: 12px;
+}
+.library {
+  padding: 6px 18px;
+}
+.record {
+  padding: 18px 4px;
+  overflow-wrap: anywhere;
+}
+.record:hover strong {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.record + .record {
+  border-top: 1px solid var(--line);
+}
+.record .badge {
+  align-self: center;
+}
+@media (max-width: 639px) {
+  .record {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+  .record > .badge {
+    grid-row: 2;
+    grid-column: 2/4;
+    justify-self: start;
+  }
+  .record > svg {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

@@ -11,3 +11,4 @@ Record each outcome as PASS, FAIL or BLOCKED with a date, commit, command and sc
 | s05-plant-collection | P01–P04, C02 | collection.spec, plants.test, dates.test | CRUD passed in both browsers and PostgreSQL | See release verification |
 | s06-watering-log | W01–W03 | watering.test.ts | Race, duplicate, conflict, chronology and single-event checks passed | See release verification |
 | s07-responsive-dashboard | D01–D04 | water.spec and collection.spec | 4 Chromium and WebKit journeys passed | See release verification |
+| s08-plant-wiki | K01–K04 | wiki.spec.ts | Both browsers, both languages, script-free reads and editor fields, guest isolation, 404 and edit passed | See release verification |
