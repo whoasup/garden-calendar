@@ -1,3 +1,4 @@
+import { watering } from "./watering";
 import { plants } from "./plants";
 import { catalog } from "./catalog";
 import { auth, errors } from "./auth";
@@ -33,6 +34,7 @@ export async function application(db = pool()) {
   auth(http, db);
   catalog(http, db);
   plants(http, db);
+  watering(http, db);
   http.use(errors);
   await app.init();
   return app;

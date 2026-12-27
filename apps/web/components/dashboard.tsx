@@ -1,4 +1,5 @@
 "use client";
+import { Quick, Toast, Journal, type Notice } from "./journal";
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +14,8 @@ type Dialog = { kind: "add" } | { kind: "edit" | "delete"; item: Plant };
 export function Collection({ today }: { today: string }) {
   const t = useTranslations(),
     l = useLocale();
+  const [notice, send] = useState<Notice>(),
+    [journal, show] = useState<Plant>();
   const [text, search] = useState(""),
     q = useDebounce(text);
   const [dialog, open] = useState<Dialog>(),
@@ -112,6 +115,10 @@ export function Collection({ today }: { today: string }) {
               <p>
                 {t("plants.next")} · {formatDay(p.nextDueOn, l)}
               </p>
+              <Quick p={p} send={send} today={data.today} />
+              <Button variant="ghost" onClick={() => show(p)}>
+                {t("water.history")}
+              </Button>
               <div className="row">
                 <Button onClick={() => open({ kind: "edit", item: p })}>
                   <Pencil />
@@ -129,6 +136,14 @@ export function Collection({ today }: { today: string }) {
           ))}
         </div>
       )}
+      {journal && (
+        <Journal
+          p={journal}
+          today={data?.today || today}
+          close={() => show(undefined)}
+        />
+      )}
+      {notice && <Toast notice={notice} send={send} />}
       {dialog && (
         <Modal
           title={t(

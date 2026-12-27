@@ -689,3 +689,26 @@ input[aria-invalid="true"] {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  padding: 12px 14px 12px 20px;
+  box-shadow: 0 8px 36px #14142438;
+  border: 1px solid var(--line);
+  z-index: 8;
+  border-radius: 20px;
+  font-weight: 680;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.toast span {
+  overflow-wrap: anywhere;
+}
+.quick {
+  width: 100%;
+}

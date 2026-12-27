@@ -9,3 +9,4 @@ Record each outcome as PASS, FAIL or BLOCKED with a date, commit, command and sc
 | s03-owner-session | A01–A04 | auth.test, return.test, login.spec | PostgreSQL, Chromium and WebKit passed | See release verification |
 | s04-species-catalog | C01–C02 | catalog.test.ts | Seed replay, case and literal matching passed, picker flow follows | See release verification |
 | s05-plant-collection | P01–P04, C02 | collection.spec, plants.test, dates.test | CRUD passed in both browsers and PostgreSQL | See release verification |
+| s06-watering-log | W01–W03 | watering.test.ts | Race, duplicate, conflict, chronology and single-event checks passed | See release verification |
