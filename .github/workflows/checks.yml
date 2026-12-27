@@ -1,0 +1,26 @@
+name: Garden CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: ci, POSTGRES_DB: garden_test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 15
+    env:
+      DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/garden_test
+      APP_ORIGIN: http://localhost:3000
+      APP_TIME_ZONE: Europe/Moscow
+      OPENSPEC_TELEMETRY: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm spec:check && pnpm lint && pnpm typecheck && pnpm test
+      - run: pnpm db:migrate && pnpm test:integration && pnpm build
