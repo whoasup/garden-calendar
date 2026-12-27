@@ -5,3 +5,4 @@ Record each outcome as PASS, FAIL or BLOCKED with a date, commit, command and sc
 | Change and commit | Scenario IDs | Test or manual evidence | Command and outcome | Remaining work |
 |---|---|---|---|---|
 | s01 | F01–F02 | Vitest, Supertest, WebKit | Local PostgreSQL 17, migration replay, readiness failure, typecheck, lint and production build passed | Docker CI pending |
+| s02 | I01, I02, L01, T01 | public.spec.ts, start.spec.ts | 4 Playwright checks passed in Chromium and WebKit, 151 keys per locale | Private routes follow |
