@@ -1,0 +1,1251 @@
+openapi: 3.0.3
+info:
+  title: Plant Tracker
+  version: 1.1.0
+  description: Single-owner API. Browser writes require the exact application Origin and X-Plant-Request. Use stable
+    codes for translation. All event dates use Europe/Moscow.
+servers:
+- url: /api/v1
+security:
+- ownerSession: []
+paths:
+  /health/live:
+    get:
+      operationId: live
+      summary: Process liveness
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /health/ready:
+    get:
+      operationId: ready
+      summary: Database readiness
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /auth/login:
+    post:
+      operationId: login
+      summary: Start a session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Issue or clear the session cookie
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid Origin or request header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too many attempts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+              description: Seconds until the next permitted attempt
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      parameters:
+      - name: X-Plant-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+  /auth/session:
+    get:
+      operationId: session
+      summary: Read session and calendar
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: End current session
+      responses:
+        '204':
+          description: Success
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Issue or clear the session cookie
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid Origin or request header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-Plant-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+  /species:
+    get:
+      operationId: species
+      summary: Search English, Russian and Latin species names
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpeciesList'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 80
+  /plants:
+    get:
+      operationId: plants
+      summary: Search personal plants by saved name
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlantList'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 80
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - all
+          - overdue
+          - today
+          - upcoming
+    post:
+      operationId: createPlant
+      summary: Create a plant and its first event
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plant'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid Origin or request header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: X-Plant-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPlant'
+  /plants/{plantId}:
+    get:
+      operationId: plant
+      summary: Read a private plant and its Wiki notes
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlantDetails'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: plantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: editPlant
+      summary: Update the four shared fields and optionally care notes
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlantDetails'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid Origin or request header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Version, day or history conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: plantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-Plant-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      - name: X-Plant-Version
+        in: header
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditPlant'
+    delete:
+      operationId: removePlant
+      summary: Remove a plant and its history
+      responses:
+        '204':
+          description: Success
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid Origin or request header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Version, day or history conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: plantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-Plant-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      - name: X-Plant-Version
+        in: header
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /plants/{plantId}/waterings:
+    get:
+      operationId: history
+      summary: List watering events newest first
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: plantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: water
+      summary: Append a watering or report a repeated date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogResult'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid Origin or request header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Version, day or history conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: plantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-Plant-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      - name: X-Plant-Version
+        in: header
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogRequest'
+  /plants/{plantId}/waterings/{eventId}:
+    patch:
+      operationId: correct
+      summary: Correct the latest watering date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plant'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid Origin or request header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Version, day or history conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: plantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-Plant-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      - name: X-Plant-Version
+        in: header
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Correction'
+    delete:
+      operationId: undo
+      summary: Undo the latest event while preserving one date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plant'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Login required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid Origin or request header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Version, day or history conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          description: Unexpected service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: plantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-Plant-Request
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+      - name: X-Plant-Version
+        in: header
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+components:
+  securitySchemes:
+    ownerSession:
+      type: apiKey
+      in: cookie
+      name: __Host-plant_session
+  schemas:
+    Health:
+      type: object
+      additionalProperties: false
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          enum:
+          - INVALID_INPUT
+          - UNAUTHORIZED
+          - FORBIDDEN
+          - NOT_FOUND
+          - STALE_VERSION
+          - DAY_CHANGED
+          - LAST_REQUIRED
+          - NOT_LATEST
+          - RATE_LIMITED
+          - INTERNAL
+          - UNAVAILABLE
+        message:
+          type: string
+          description: Safe diagnostic fallback. The interface translates code and field keys locally.
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+            enum:
+            - required
+            - name
+            - description
+            - interval
+            - date
+            - order
+            - notes
+            - invalid
+      required:
+      - code
+      - message
+    Credentials:
+      type: object
+      additionalProperties: false
+      properties:
+        login:
+          type: string
+          pattern: ^[a-z0-9._-]{3,64}$
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - login
+      - password
+    Session:
+      type: object
+      additionalProperties: false
+      properties:
+        login:
+          type: string
+          pattern: ^[a-z0-9._-]{3,64}$
+        expiresAt:
+          type: string
+          format: date-time
+        today:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
+        serverNow:
+          type: string
+          format: date-time
+        nextMidnight:
+          type: string
+          format: date-time
+        timeZone:
+          type: string
+          enum:
+          - Europe/Moscow
+      required:
+      - login
+      - expiresAt
+      - today
+      - serverNow
+      - nextMidnight
+      - timeZone
+    Species:
+      type: object
+      additionalProperties: false
+      properties:
+        key:
+          type: string
+          pattern: ^[a-z0-9-]{1,80}$
+        latinName:
+          type: string
+        icon:
+          type: string
+          enum:
+          - leaf
+          - sprout
+          - flower
+          - flower-2
+          - tree-pine
+          - tree-deciduous
+          - trees
+          - clover
+        names:
+          type: object
+          additionalProperties: false
+          required:
+          - en
+          - ru
+          properties:
+            en:
+              type: string
+              minLength: 1
+              maxLength: 80
+              pattern: \S
+            ru:
+              type: string
+              minLength: 1
+              maxLength: 80
+              pattern: \S
+      required:
+      - key
+      - latinName
+      - icon
+      - names
+    SpeciesList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Species'
+      required:
+      - items
+    Plant:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        speciesKey:
+          type: string
+          pattern: ^[a-z0-9-]{1,80}$
+          nullable: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        description:
+          type: string
+          maxLength: 2000
+        icon:
+          type: string
+          enum:
+          - leaf
+          - sprout
+          - flower
+          - flower-2
+          - tree-pine
+          - tree-deciduous
+          - trees
+          - clover
+        intervalDays:
+          type: integer
+          minimum: 1
+          maximum: 365
+        version:
+          type: integer
+          minimum: 1
+        lastWateredOn:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
+        nextDueOn:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
+        deltaDays:
+          type: integer
+        status:
+          type: string
+          enum:
+          - overdue
+          - today
+          - upcoming
+      required:
+      - id
+      - speciesKey
+      - name
+      - description
+      - icon
+      - intervalDays
+      - version
+      - lastWateredOn
+      - nextDueOn
+      - deltaDays
+      - status
+    PlantList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plant'
+        counts:
+          type: object
+          additionalProperties: false
+          properties:
+            all:
+              type: integer
+              minimum: 0
+            overdue:
+              type: integer
+              minimum: 0
+            today:
+              type: integer
+              minimum: 0
+            upcoming:
+              type: integer
+              minimum: 0
+          required:
+          - all
+          - overdue
+          - today
+          - upcoming
+        today:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
+        serverNow:
+          type: string
+          format: date-time
+        nextMidnight:
+          type: string
+          format: date-time
+        timeZone:
+          type: string
+          enum:
+          - Europe/Moscow
+      required:
+      - items
+      - counts
+      - today
+      - serverNow
+      - nextMidnight
+      - timeZone
+    NewPlant:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        description:
+          type: string
+          maxLength: 2000
+        icon:
+          type: string
+          enum:
+          - leaf
+          - sprout
+          - flower
+          - flower-2
+          - tree-pine
+          - tree-deciduous
+          - trees
+          - clover
+        intervalDays:
+          type: integer
+          minimum: 1
+          maximum: 365
+        lastWateredOn:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
+        speciesKey:
+          type: string
+          pattern: ^[a-z0-9-]{1,80}$
+          nullable: true
+      required:
+      - name
+      - description
+      - icon
+      - intervalDays
+      - lastWateredOn
+    EditPlant:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        description:
+          type: string
+          maxLength: 2000
+        icon:
+          type: string
+          enum:
+          - leaf
+          - sprout
+          - flower
+          - flower-2
+          - tree-pine
+          - tree-deciduous
+          - trees
+          - clover
+        intervalDays:
+          type: integer
+          minimum: 1
+          maximum: 365
+        careNotes:
+          type: string
+          maxLength: 10000
+          description: Omit to preserve saved notes. Send an empty string to clear.
+      required:
+      - name
+      - description
+      - icon
+      - intervalDays
+    Watering:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        wateredOn:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - wateredOn
+      - createdAt
+    History:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Watering'
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - items
+      - version
+    LogRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        mode:
+          type: string
+          enum:
+          - today
+          - manual
+        wateredOn:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
+      required:
+      - mode
+      - wateredOn
+    Correction:
+      type: object
+      additionalProperties: false
+      properties:
+        wateredOn:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
+      required:
+      - wateredOn
+    LogResult:
+      type: object
+      additionalProperties: false
+      properties:
+        plant:
+          $ref: '#/components/schemas/Plant'
+        event:
+          $ref: '#/components/schemas/Watering'
+        created:
+          type: boolean
+      required:
+      - plant
+      - event
+      - created
+    PlantDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        speciesKey:
+          type: string
+          pattern: ^[a-z0-9-]{1,80}$
+          nullable: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: \S
+        description:
+          type: string
+          maxLength: 2000
+        icon:
+          type: string
+          enum:
+          - leaf
+          - sprout
+          - flower
+          - flower-2
+          - tree-pine
+          - tree-deciduous
+          - trees
+          - clover
+        intervalDays:
+          type: integer
+          minimum: 1
+          maximum: 365
+        version:
+          type: integer
+          minimum: 1
+        lastWateredOn:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
+        nextDueOn:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
+        deltaDays:
+          type: integer
+        status:
+          type: string
+          enum:
+          - overdue
+          - today
+          - upcoming
+        careNotes:
+          type: string
+          maxLength: 10000
+          description: Private plain text in its original language.
+      required:
+      - id
+      - speciesKey
+      - name
+      - description
+      - icon
+      - intervalDays
+      - version
+      - lastWateredOn
+      - nextDueOn
+      - deltaDays
+      - status
+      - careNotes

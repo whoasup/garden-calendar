@@ -1,0 +1,82 @@
+[
+  {
+    "lastWateredOn": "2026-03-10",
+    "intervalDays": 7,
+    "today": "2026-03-15",
+    "nextDueOn": "2026-03-17",
+    "deltaDays": 2,
+    "status": "upcoming"
+  },
+  {
+    "lastWateredOn": "2026-03-10",
+    "intervalDays": 7,
+    "today": "2026-03-17",
+    "nextDueOn": "2026-03-17",
+    "deltaDays": 0,
+    "status": "today"
+  },
+  {
+    "lastWateredOn": "2026-03-10",
+    "intervalDays": 7,
+    "today": "2026-03-18",
+    "nextDueOn": "2026-03-17",
+    "deltaDays": -1,
+    "status": "overdue"
+  },
+  {
+    "lastWateredOn": "2026-03-19",
+    "intervalDays": 7,
+    "today": "2026-03-19",
+    "nextDueOn": "2026-03-26",
+    "deltaDays": 7,
+    "status": "upcoming"
+  },
+  {
+    "lastWateredOn": "2026-12-31",
+    "intervalDays": 1,
+    "today": "2027-01-01",
+    "nextDueOn": "2027-01-01",
+    "deltaDays": 0,
+    "status": "today"
+  },
+  {
+    "lastWateredOn": "2028-02-28",
+    "intervalDays": 1,
+    "today": "2028-02-29",
+    "nextDueOn": "2028-02-29",
+    "deltaDays": 0,
+    "status": "today"
+  },
+  {
+    "lastWateredOn": "2027-02-28",
+    "intervalDays": 1,
+    "today": "2027-03-01",
+    "nextDueOn": "2027-03-01",
+    "deltaDays": 0,
+    "status": "today"
+  },
+  {
+    "lastWateredOn": "2026-01-31",
+    "intervalDays": 1,
+    "today": "2026-02-01",
+    "nextDueOn": "2026-02-01",
+    "deltaDays": 0,
+    "status": "today"
+  },
+  {
+    "lastWateredOn": "2026-01-01",
+    "intervalDays": 365,
+    "today": "2026-12-30",
+    "nextDueOn": "2027-01-01",
+    "deltaDays": 2,
+    "status": "upcoming"
+  },
+  {
+    "lastWateredOn": "2026-01-01",
+    "intervalDays": 1,
+    "today": "2026-01-23",
+    "nextDueOn": "2026-01-02",
+    "deltaDays": -21,
+    "status": "overdue"
+  }
+]

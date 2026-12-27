@@ -1,0 +1,13 @@
+schema: spec-driven
+context: |
+  Plant Tracker. One owner, private dashboard and server-rendered personal Wiki.
+  Localized English and Russian interface. All project documentation, specs,
+  comments, test names and task reports are written in English.
+  Read README.md, AGENTS.md and the selected change before editing.
+  Next.js App Router, next-intl, React, NestJS, PostgreSQL, TypeScript strict,
+  TanStack Query and Form, Zod, shadcn/ui, Tailwind CSS, Lucide, Docker Compose.
+rules:
+  specs:
+    - Use stable requirement IDs, SHALL, and observable WHEN and THEN scenarios.
+  tasks:
+    - Write failing checks before implementation and record evidence by scenario ID.

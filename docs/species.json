@@ -1,0 +1,146 @@
+[
+  {
+    "key": "monstera-deliciosa",
+    "latinName": "Monstera deliciosa",
+    "icon": "leaf",
+    "names": {
+      "en": "Swiss cheese plant",
+      "ru": "Монстера деликатесная"
+    }
+  },
+  {
+    "key": "ficus-elastica",
+    "latinName": "Ficus elastica",
+    "icon": "tree-deciduous",
+    "names": {
+      "en": "Rubber plant",
+      "ru": "Фикус каучуконосный"
+    }
+  },
+  {
+    "key": "ficus-benjamina",
+    "latinName": "Ficus benjamina",
+    "icon": "trees",
+    "names": {
+      "en": "Weeping fig",
+      "ru": "Фикус Бенджамина"
+    }
+  },
+  {
+    "key": "dracaena-trifasciata",
+    "latinName": "Dracaena trifasciata",
+    "icon": "sprout",
+    "names": {
+      "en": "Snake plant",
+      "ru": "Сансевиерия трёхполосная"
+    }
+  },
+  {
+    "key": "zamioculcas-zamiifolia",
+    "latinName": "Zamioculcas zamiifolia",
+    "icon": "leaf",
+    "names": {
+      "en": "ZZ plant",
+      "ru": "Замиокулькас"
+    }
+  },
+  {
+    "key": "chlorophytum-comosum",
+    "latinName": "Chlorophytum comosum",
+    "icon": "sprout",
+    "names": {
+      "en": "Spider plant",
+      "ru": "Хлорофитум хохлатый"
+    }
+  },
+  {
+    "key": "aloe-vera",
+    "latinName": "Aloe vera",
+    "icon": "sprout",
+    "names": {
+      "en": "Aloe vera",
+      "ru": "Алоэ вера"
+    }
+  },
+  {
+    "key": "crassula-ovata",
+    "latinName": "Crassula ovata",
+    "icon": "tree-deciduous",
+    "names": {
+      "en": "Jade plant",
+      "ru": "Толстянка овальная"
+    }
+  },
+  {
+    "key": "epipremnum-aureum",
+    "latinName": "Epipremnum aureum",
+    "icon": "leaf",
+    "names": {
+      "en": "Golden pothos",
+      "ru": "Эпипремнум золотистый"
+    }
+  },
+  {
+    "key": "spathiphyllum-wallisii",
+    "latinName": "Spathiphyllum wallisii",
+    "icon": "flower",
+    "names": {
+      "en": "Peace lily",
+      "ru": "Спатифиллум Уоллиса"
+    }
+  },
+  {
+    "key": "dracaena-fragrans",
+    "latinName": "Dracaena fragrans",
+    "icon": "tree-pine",
+    "names": {
+      "en": "Corn plant",
+      "ru": "Драцена душистая"
+    }
+  },
+  {
+    "key": "pilea-peperomioides",
+    "latinName": "Pilea peperomioides",
+    "icon": "clover",
+    "names": {
+      "en": "Chinese money plant",
+      "ru": "Пилея пеперомиевидная"
+    }
+  },
+  {
+    "key": "anthurium-andraeanum",
+    "latinName": "Anthurium andraeanum",
+    "icon": "flower-2",
+    "names": {
+      "en": "Flamingo flower",
+      "ru": "Антуриум Андре"
+    }
+  },
+  {
+    "key": "hibiscus-rosa-sinensis",
+    "latinName": "Hibiscus rosa-sinensis",
+    "icon": "flower",
+    "names": {
+      "en": "Chinese hibiscus",
+      "ru": "Гибискус китайский"
+    }
+  },
+  {
+    "key": "schlumbergera-truncata",
+    "latinName": "Schlumbergera truncata",
+    "icon": "flower-2",
+    "names": {
+      "en": "Thanksgiving cactus",
+      "ru": "Декабрист"
+    }
+  },
+  {
+    "key": "ficus-lyrata",
+    "latinName": "Ficus lyrata",
+    "icon": "tree-deciduous",
+    "names": {
+      "en": "Fiddle-leaf fig",
+      "ru": "Фикус лировидный"
+    }
+  }
+]
