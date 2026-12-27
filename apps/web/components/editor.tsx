@@ -154,6 +154,7 @@ export function Editor({
       <div>
         <label htmlFor="name">{t("plants.name")}</label>
         <input
+          disabled={!ready||busy}
           required
           id="name"
           value={name}
@@ -161,7 +162,7 @@ export function Editor({
           aria-invalid={bad === "name"}
         />
       </div>
-      <fieldset>
+      <fieldset disabled={!ready||busy}>
         <legend className="label">{t("plants.icon")}</legend>
         <div className="icons">
           {images.map((Image, i) => (
@@ -197,6 +198,7 @@ export function Editor({
           {t("plants.description")} · {Array.from(description).length}/2000
         </label>
         <textarea
+          disabled={!ready||busy}
           rows={2}
           id="description"
           value={description}
@@ -207,6 +209,7 @@ export function Editor({
       <div>
         <label htmlFor="intervalDays">{t("plants.interval")}</label>
         <input
+          disabled={!ready||busy}
           id="intervalDays"
           required
           inputMode="numeric"
@@ -225,6 +228,7 @@ export function Editor({
         </label>
         <div className="row">
           <input
+          disabled={!ready||busy}
             type="date"
             required
             readOnly={!!item}
@@ -270,6 +274,7 @@ export function Editor({
             {t("wiki.notes")} · {Array.from(notes).length}/10000
           </label>
           <textarea
+          disabled={!ready||busy}
             rows={6}
             id="careNotes"
             value={notes}
