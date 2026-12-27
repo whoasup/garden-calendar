@@ -1,3 +1,5 @@
+import { provision } from "./auth";
+import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { pool, atomic } from "./core";
 const command = process.argv[2];
@@ -22,6 +24,34 @@ async function run() {
         console.log("Applied", file);
       }
     });
+  if (command === "create" || command === "rotate") {
+    const tty = process.stdin.isTTY;
+    let input = "";
+    if (tty) {
+      process.stderr.write("Password (15–128 characters): ");
+      execFileSync("stty", ["-echo"], { stdio: "inherit" });
+    }
+    try {
+      process.stdin.setEncoding("utf8");
+      for await (const chunk of process.stdin) {
+        input += chunk;
+        if (input.includes("\n")) break;
+      }
+    } finally {
+      if (tty) {
+        execFileSync("stty", ["echo"], { stdio: "inherit" });
+        process.stderr.write("\n");
+      }
+    }
+    await provision(
+      db,
+      process.env.OWNER_LOGIN || "owner",
+      input.replace(/\r?\n$/, ""),
+      command === "rotate",
+    );
+    console.log("Owner ready");
+    return;
+  }
   throw Error("Unknown command");
 }
 run()

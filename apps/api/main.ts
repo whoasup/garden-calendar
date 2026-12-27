@@ -1,3 +1,4 @@
+import { auth, errors } from "./auth";
 import "reflect-metadata";
 import { Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
@@ -19,12 +20,16 @@ export async function application(db = pool()) {
   });
   http.get("/api/v1/health/ready", async (_req, res) => {
     try {
-      const probe = {text:"SELECT 1",query_timeout:1900}; await db.query(probe);
+      const probe = { text: "SELECT 1", query_timeout: 1900 };
+      await db.query(probe);
       res.json({ ok: true });
     } catch {
       res.status(503).json({ ok: false });
     }
   });
+  if (process.env.NODE_ENV === "production") http.set("trust proxy", 1);
+  auth(http, db);
+  http.use(errors);
   await app.init();
   return app;
 }

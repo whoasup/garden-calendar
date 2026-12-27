@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { Sprout, Globe2, Moon, Sun, BookOpen, LayoutGrid } from "lucide-react";
+import { Logout } from "./login";
 import { Button } from "./ui/button";
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(
@@ -98,6 +99,7 @@ export function Header({
         >
           {dark ? <Sun /> : <Moon />}
         </Button>
+        {privatePage && <Logout />}
         {!privatePage && !login && (
           <Button asChild variant="outline" className="loginLink">
             <a href={"/" + l + "/login"}>{t("nav.login")}</a>
@@ -107,4 +109,4 @@ export function Header({
     </header>
   );
 }
-export {NextIntlClientProvider} from "next-intl"
+export { NextIntlClientProvider } from "next-intl";

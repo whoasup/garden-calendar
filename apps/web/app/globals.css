@@ -398,3 +398,97 @@ svg.lucide {
     animation: none !important;
   }
 }
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.panel {
+  padding: clamp(20px, 3vw, 36px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.auth {
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 416px);
+  gap: 8%;
+  max-width: 1050px;
+  align-items: center;
+  min-height: 70vh;
+}
+.auth h1 {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+input,
+textarea,
+select {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--base);
+  padding: 11px 14px;
+  color: var(--ink);
+  min-height: 48px;
+  max-width: 100%;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.92;
+}
+textarea {
+  resize: vertical;
+}
+label,
+.label {
+  display: block;
+  font-size: 0.89rem;
+  font-weight: 730;
+  margin-bottom: 6px;
+}
+input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+[role="alert"],
+.error {
+  color: var(--red);
+  font-weight: 650;
+  font-size: 0.88rem;
+}
+.eye {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+}
+#password {
+  padding-right: 48px;
+}
+.locked {
+  position: fixed;
+  inset: 0;
+  background: var(--base);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  z-index: 200;
+}
+@media (max-width: 740px) {
+  .auth {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .auth .art {
+    width: 160px;
+  }
+  .auth .panel {
+    width: min(100%, 410px);
+  }
+}
