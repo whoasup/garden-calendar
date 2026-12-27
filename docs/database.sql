@@ -48,9 +48,9 @@ RETURNS TABLE (plant_id uuid, last_watered_on date, next_due_on date, delta_days
 LANGUAGE sql STABLE AS $$
   WITH dates AS (
     SELECT p.id, w.last_day, w.last_day + p.interval_days AS due
-    FROM plants p LEFT JOIN LATERAL (
-      SELECT max(watered_on) AS last_day FROM waterings WHERE plant_id=p.id
-    ) w ON true
+    FROM plants p LEFT JOIN (
+      SELECT plant_id, max(watered_on) AS last_day FROM waterings GROUP BY plant_id
+    ) w ON w.plant_id=p.id
   )
   SELECT id, last_day, due, due - p_today,
     CASE WHEN due IS NULL THEN NULL

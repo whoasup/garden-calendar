@@ -32,7 +32,9 @@ export function Header({
     l = useLocale(),
     path = usePathname(),
     other = l === "en" ? "ru" : "en";
-  const [dark, setDark] = useState(false);const [ready,mount]=useState(false);useEffect(()=>mount(true),[]);
+  const [dark, setDark] = useState(false);
+  const [ready, mount] = useState(false);
+  useEffect(() => mount(true), []);
   useEffect(
     () => setDark(document.documentElement.dataset.theme === "mocha"),
     [],
@@ -86,7 +88,7 @@ export function Header({
         <button
           className="switcher"
           disabled={!ready}
-          aria-label={t("garden.toggle")+" · "+other.toUpperCase()}
+          aria-label={t("garden.toggle") + " · " + other.toUpperCase()}
           onClick={language}
         >
           <Globe2 />

@@ -47,6 +47,26 @@ test("P01–P04 transactional creation and safe edits", async () => {
         .set(h)
         .send({ ...fields, lastWateredOn: "2020-03-10" })
         .expect(201);
+    await db.query(
+      "ALTER TABLE waterings ADD CONSTRAINT reject_fixture CHECK (watered_on <> DATE '2020-03-10') NOT VALID",
+    );
+    try {
+      await req
+        .post(route)
+        .set(h)
+        .send({
+          ...fields,
+          name: "Rollback probe",
+          lastWateredOn: "2020-03-10",
+        })
+        .expect(500);
+      expect(
+        (await db.query("SELECT 1 FROM plants WHERE name='Rollback probe'"))
+          .rowCount,
+      ).toBe(0);
+    } finally {
+      await db.query("ALTER TABLE waterings DROP CONSTRAINT reject_fixture");
+    }
     const a = (await make()).body,
       b = (await make()).body;
     expect(a.id).not.toBe(b.id);

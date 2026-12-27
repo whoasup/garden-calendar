@@ -25,6 +25,11 @@ printf '%s\n' "$TEST_PASS" | stack run --no-deps --rm -T api node dist/apps/api/
 stack up -d --wait api web caddy
 ready
 export RECOVERY_CHECK=1
+stack stop db
+curl -kfsS "$APP_ORIGIN/api/v1/health/live"
+[[ "$(curl -ksS --max-time 3 -o /dev/null -w '%{http_code}' "$APP_ORIGIN/api/v1/health/ready")" = 503 ]]
+stack up -d --wait db
+curl -kfsS --retry 10 --retry-all-errors "$APP_ORIGIN/api/v1/health/ready"
 stack down
 stack up -d --wait api web caddy
 ready

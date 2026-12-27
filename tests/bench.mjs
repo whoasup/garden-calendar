@@ -31,7 +31,7 @@ try {
   await app.listen(0, "127.0.0.1");
   for (const [label, q] of [
     ["list", ""],
-    ["search", "-4"],
+    ["search", prefix + "-4"],
   ]) {
     const durations = [];
     for (let i = 0; i < 110; i++) {
@@ -40,7 +40,7 @@ try {
         headers: { cookie: "plant_dev=" + token },
       });
       const body = await r.json();
-      if (!r.ok || !body.items.length || (!q && body.items.length !== 500))
+      if (!r.ok || !body.items.length || body.items.length !== (q ? 111 : 500))
         throw Error("Invalid response");
       if (i >= 10) durations.push(performance.now() - start);
     }
