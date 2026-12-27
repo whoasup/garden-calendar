@@ -253,7 +253,9 @@ export function Collection({ today }: { today: string }) {
                 </div>
               </div>
               <div>
-                <h2>{p.name}</h2>
+                <h2>
+                  <a href={"/" + l + "/wiki/" + p.id}>{p.name}</a>
+                </h2>
                 <p className="sub">
                   {t("status.period", { days: p.intervalDays })}
                 </p>
