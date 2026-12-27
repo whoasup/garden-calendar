@@ -10,8 +10,8 @@
     "russian": "Русский"
   },
   "landing": {
-    "title": "Know which plants need water today",
-    "intro": "Keep a personal collection and set a watering interval for each plant.",
+    "title": "Water on time.\nGrow with ease.",
+    "intro": "Keep every plant on its own schedule. See what needs water today and remember every drop.",
     "status": "See upcoming, due and overdue watering at a glance.",
     "history": "Record a watering in one tap, review history and undo mistakes.",
     "wiki": "Keep plant details in your private Wiki.",
@@ -160,5 +160,20 @@
     "treeDeciduous": "Deciduous tree",
     "trees": "Trees",
     "clover": "Clover"
+  },
+  "garden": {
+    "theme": "Switch to {theme}",
+    "tagline": "A little care, right on time.",
+    "about": "How it works",
+    "timing": "Your schedule",
+    "diary": "Watering log",
+    "guide": "Plant Wiki",
+    "preview": "Monstera",
+    "count": "Plants",
+    "detail": "View details",
+    "toggle": "Change language",
+    "label": "My garden",
+    "log": "Watering",
+    "records": "Entries"
   }
 }

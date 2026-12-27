@@ -77,3 +77,22 @@ The system SHALL explain tracking to guests without exposing private data.
 
 - **WHEN** the localized landing page is requested
 - **THEN** its title, description, canonical URL, alternate language links and document language match the published route
+
+### Requirement: T01 Catppuccin appearance
+
+The application SHALL offer Latte and Mocha on every localized screen, including private server-rendered views.
+
+#### Scenario: T01.1 Initial appearance
+
+- **WHEN** a guest visits without a saved preference
+- **THEN** Latte is used in light mode and Mocha in dark mode without a flash of the other palette
+
+#### Scenario: T01.2 Remembered selection
+
+- **WHEN** the user selects Mocha or Latte and switches locale, reloads or signs out
+- **THEN** the selected palette survives all transitions and the accessible control offers the other theme
+
+#### Scenario: T01.3 Private content
+
+- **WHEN** the owner edits a plant or opens the watering history
+- **THEN** controls, popovers, overlays and status indicators inherit the theme and remain usable with a keyboard

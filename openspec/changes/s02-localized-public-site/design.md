@@ -19,3 +19,7 @@ Resolve root visits using the saved preference, then Accept-Language, then Engli
 ## Risks / Trade-offs
 
 Open both landing pages without JavaScript and verify locale selection, public copy and absence of owner data. Report regressions and keep this change open until the checks pass.
+
+## Appearance
+
+Use Catppuccin Latte and Mocha with a first-paint system preference and a persistent device cookie. Cover both palettes in browser checks.
