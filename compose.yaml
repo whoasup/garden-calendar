@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: garden
+      POSTGRES_PASSWORD: localonly
+      POSTGRES_DB: garden_dev
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U garden -d garden_dev"]
+      interval: 3s
+      retries: 15
+volumes:
+  data:

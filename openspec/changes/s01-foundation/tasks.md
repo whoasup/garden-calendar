@@ -1,10 +1,10 @@
 ## 1. Delivery
 
-- [ ] 1.1 Map F01, F02 to executable checks. Reproduce the missing behavior before implementation.
-- [ ] 1.2 Pin compatible Node, pnpm and OpenSpec versions. Create apps/web, apps/api, packages/contracts and the lockfile.
-- [ ] 1.3 Configure strict TypeScript, Next.js, NestJS, shadcn/ui, Tailwind, Zod, local proxy, example environment and PostgreSQL Compose service.
-- [ ] 1.4 Add migrations, health probes and isolated Vitest, Supertest and Playwright smoke checks.
-- [ ] 1.5 Wire lint, typecheck, test, test:integration, test:e2e, build and spec:check into pull request CI. Document clean startup.
+- [x] 1.1 Map F01, F02 to executable checks. Reproduce the missing behavior before implementation.
+- [x] 1.2 Pin compatible Node, pnpm and OpenSpec versions. Create apps/web, apps/api, packages/contracts and the lockfile.
+- [x] 1.3 Configure strict TypeScript, Next.js, NestJS, shadcn/ui, Tailwind, Zod, local proxy, example environment and PostgreSQL Compose service.
+- [x] 1.4 Add migrations, health probes and isolated Vitest, Supertest and Playwright smoke checks.
+- [x] 1.5 Wire lint, typecheck, test, test:integration, test:e2e, build and spec:check into pull request CI. Document clean startup.
 
 ## 2. Acceptance
 

@@ -1,0 +1,21 @@
+import { defineConfig } from "@playwright/test";
+export default defineConfig({
+  testDir: "tests/e2e",
+  workers: 1,
+  timeout: 45000,
+  expect: { timeout: 9000 },
+  use: {
+    baseURL: process.env.APP_ORIGIN || "http://localhost:3000",
+    locale: "en-US",
+  },
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        browserName: "chromium",
+        launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+      },
+    },
+    { name: "webkit", use: { browserName: "webkit" } },
+  ],
+});

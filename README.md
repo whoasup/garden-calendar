@@ -1,3 +1,20 @@
+# Garden Calendar
+
+A single-owner, bilingual plant watering journal. Requires Node 24, pnpm 10.34.10 and PostgreSQL 17. Run commands at the repository root. On a clean checkout prepare the environment once and export its variables in both terminals.
+
+```bash
+cp .env.example .env
+set -a
+source .env
+set +a
+pnpm install --frozen-lockfile
+docker compose up -d --wait
+pnpm db:migrate
+pnpm dev
+```
+
+Open http://localhost:3000. Check readiness at /api/v1/health/ready. Use the development database only on loopback. Keep secrets out of version control.
+
 # Plant Tracker
 
 **Release specification 1.1 · English documentation · English and Russian interface**
