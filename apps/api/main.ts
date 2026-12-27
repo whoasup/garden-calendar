@@ -1,3 +1,4 @@
+import { plants } from "./plants";
 import { catalog } from "./catalog";
 import { auth, errors } from "./auth";
 import "reflect-metadata";
@@ -31,6 +32,7 @@ export async function application(db = pool()) {
   if (process.env.NODE_ENV === "production") http.set("trust proxy", 1);
   auth(http, db);
   catalog(http, db);
+  plants(http, db);
   http.use(errors);
   await app.init();
   return app;
