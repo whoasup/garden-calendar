@@ -1,3 +1,4 @@
+import { check } from "@/lib/server";
 import { translator, type Route } from "@/lib/locale";
 import { Header } from "@/components/shell";
 import { Botanical } from "@/components/botanical";
@@ -30,6 +31,7 @@ export default async function Home({ params }: Route) {
   const { locale } = await params,
     t = translator(locale),
     [one, two] = t("landing.title").split("\n");
+  await check(locale, undefined, true);
   return (
     <div className="public">
       <Header />

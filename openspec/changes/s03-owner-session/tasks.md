@@ -1,10 +1,10 @@
 ## 1. Delivery
 
-- [ ] 1.1 Map A01, A02, A03, A04 to executable checks. Reproduce the missing behavior before implementation.
-- [ ] 1.2 Add owner and session migrations, owner:create and owner:rotate, password hashing, expiry and revocation.
-- [ ] 1.3 Implement login, session, logout, default API guard, write checks, logging redaction and throttling.
-- [ ] 1.4 Connect localized TanStack Form and Query, safe redirects, SSR access checks, dashboard shell, logout and Back navigation cleanup.
-- [ ] 1.5 Test two browser contexts, invalid credentials, session expiry, password rotation, cache boundaries and unsafe redirects.
+- [x] 1.1 Map A01, A02, A03, A04 to executable checks. Reproduce the missing behavior before implementation.
+- [x] 1.2 Add owner and session migrations, owner:create and owner:rotate, password hashing, expiry and revocation.
+- [x] 1.3 Implement login, session, logout, default API guard, write checks, logging redaction and throttling.
+- [x] 1.4 Connect localized TanStack Form and Query, safe redirects, SSR access checks, dashboard shell, logout and Back navigation cleanup.
+- [x] 1.5 Test two browser contexts, invalid credentials, session expiry, password rotation, cache boundaries and unsafe redirects.
 
 ## 2. Acceptance
 

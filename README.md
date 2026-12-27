@@ -10,6 +10,7 @@ set +a
 pnpm install --frozen-lockfile
 docker compose up -d --wait
 pnpm db:migrate
+pnpm owner:create
 pnpm dev
 ```
 
