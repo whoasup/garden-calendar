@@ -8,6 +8,8 @@ import { session, credentials } from "@contracts";
 import { api, ApiError, leave, reason } from "@/lib/client";
 import { Button } from "./ui/button";
 export function Login({ target }: { target: string }) {
+  const [hydrated, ready] = useState(false);
+  useEffect(() => ready(true), []);
   const t = useTranslations(),
     l = useLocale(),
     [reveal, show] = useState(false),
@@ -48,6 +50,7 @@ export function Login({ target }: { target: string }) {
               <label htmlFor={name}>{t("auth." + name)}</label>
               <div className="relative">
                 <input
+                  disabled={!hydrated}
                   id={name}
                   autoComplete={
                     name === "login" ? "username" : "current-password"
@@ -78,7 +81,7 @@ export function Login({ target }: { target: string }) {
       {error && <p role="alert">{error}</p>}
       <form.Subscribe selector={(s) => s.isSubmitting}>
         {(pending) => (
-          <Button disabled={pending}>
+          <Button disabled={pending || !hydrated}>
             {pending ? t("common.loading") : t("auth.submit")}
             <ArrowRight />
           </Button>

@@ -1,10 +1,10 @@
 ## 1. Delivery
 
-- [ ] 1.1 Map D01, D02, D03, D04 to executable checks. Reproduce the missing behavior before implementation.
-- [ ] 1.2 Implement ordering, consistent counts and integration checks across filters.
-- [ ] 1.3 Build cards, localized status badges, search, menu actions, empty, error and loading states.
-- [ ] 1.4 Schedule midnight refresh, refetch on focus and reconnect, handle focus after card movement and support accessible undo.
-- [ ] 1.5 Check all breakpoints, keyboard access, offline behavior, long strings, plural forms and Moscow midnight.
+- [x] 1.1 Map D01, D02, D03, D04 to executable checks. Reproduce the missing behavior before implementation.
+- [x] 1.2 Implement ordering, consistent counts and integration checks across filters.
+- [x] 1.3 Build cards, localized status badges, search, menu actions, empty, error and loading states.
+- [x] 1.4 Schedule midnight refresh, refetch on focus and reconnect, handle focus after card movement and support accessible undo.
+- [x] 1.5 Check all breakpoints, keyboard access, offline behavior, long strings, plural forms and Moscow midnight.
 
 ## 2. Acceptance
 

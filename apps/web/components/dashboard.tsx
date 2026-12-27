@@ -1,38 +1,92 @@
 "use client";
-import { Quick, Toast, Journal, type Notice } from "./journal";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Plus, X, Sprout, Pencil, Trash2 } from "lucide-react";
+import {
+  Search,
+  Plus,
+  X,
+  Pencil,
+  Trash2,
+  History,
+  Layers,
+  TriangleAlert,
+  Droplets,
+  CalendarDays,
+  RotateCcw,
+} from "lucide-react";
 import { z } from "zod";
-import { type Plant, list } from "@contracts";
+import { statuses, type Filter, type Plant, list, detail } from "@contracts";
 import { Button } from "./ui/button";
-import { Avatar, Modal, useDebounce } from "./picker";
+import { Modal, Avatar, useDebounce } from "./picker";
 import { Editor, formatDay } from "./editor";
+import { Quick, Toast, Journal, type Notice } from "./journal";
 import { api, reason } from "@/lib/client";
+import { Botanical } from "./botanical";
+import { Status } from "./status";
 type Dialog = { kind: "add" } | { kind: "edit" | "delete"; item: Plant };
 export function Collection({ today }: { today: string }) {
   const t = useTranslations(),
-    l = useLocale();
-  const [notice, send] = useState<Notice>(),
-    [journal, show] = useState<Plant>();
-  const [text, search] = useState(""),
+    l = useLocale(),
+    params = useSearchParams();
+  const [text, search] = useState((params.get("q") || "").slice(0, 80)),
     q = useDebounce(text);
-  const [dialog, open] = useState<Dialog>(),
-    [error, report] = useState(""),
+  const [status, setStatus] = useState<Filter>(
+    z.enum(statuses).safeParse(params.get("status")).data || "all",
+  );
+  const [notice, send] = useState<Notice>(),
+    [journal, show] = useState<Plant>(),
+    [dialog, open] = useState<Dialog | undefined>(
+      params.get("add") === "1" ? { kind: "add" } : undefined,
+    );
+  const [error, report] = useState(""),
     [busy, wait] = useState(false);
+  const initialHistory = useRef(params.get("history"));
   const { data, isError, isPending, refetch } = useQuery({
-    queryKey: ["plants", q],
+    queryKey: ["plants", q, status],
     queryFn: ({ signal }) =>
       api(
-        "/plants?q=" + encodeURIComponent(q),
+        "/plants?q=" + encodeURIComponent(q) + "&status=" + status,
         list,
         "GET",
         undefined,
         undefined,
         signal,
       ),
+    refetchInterval: 60000,
+    refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
+    networkMode: "always",
   });
+  useEffect(() => {
+    const id = initialHistory.current;
+    initialHistory.current = null;
+    if (z.uuid().safeParse(id).success)
+      api("/plants/" + id, detail)
+        .then(show)
+        .catch((e) => send({ message: t(reason(e)) }));
+  }, [t]);
+  useEffect(() => {
+    const url = new URL(location.href);
+    url.search = "";
+    if (q) url.searchParams.set("q", q);
+    if (status !== "all") url.searchParams.set("status", status);
+    if (dialog?.kind === "add") url.searchParams.set("add", "1");
+    if (journal) url.searchParams.set("history", journal.id);
+    window.history.replaceState(null, "", url);
+  }, [q, status, dialog, journal]);
+  useEffect(() => {
+    if (!data) return;
+    const timer = setTimeout(
+      () => void refetch(),
+      Math.max(
+        500,
+        Date.parse(data.nextMidnight) - Date.parse(data.serverNow) + 50,
+      ),
+    );
+    return () => clearTimeout(timer);
+  }, [data, refetch]);
   function close() {
     if (
       !busy &&
@@ -55,40 +109,68 @@ export function Collection({ today }: { today: string }) {
       );
       open(undefined);
       await refetch();
+      send({ message: t("plants.deleted") });
     } catch (e) {
       report(t(reason(e)));
+      void refetch();
     } finally {
       wait(false);
     }
   }
+  const isFiltered = !!q || status !== "all";
   return (
-    <div className="stack">
+    <div className="stack collection">
       <div className="row spread wrap">
-        <h1>{t("garden.label")}</h1>
+        <div>
+          <h1 className="serif">{t("garden.label")}</h1>
+          <p className="dateline">
+            {formatDay(data?.today || today, l)} · {t("common.moscow")}
+          </p>
+        </div>
         <Button onClick={() => open({ kind: "add" })}>
           <Plus />
           {t("plants.add")}
         </Button>
       </div>
-      <div className="search">
-        <Search />
-        <input
-          aria-label={t("plants.search")}
-          placeholder={t("plants.search")}
-          value={text}
-          onChange={(e) => search(e.target.value)}
-          maxLength={80}
-        />
-        {text && (
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => search("")}
-            aria-label={t("common.clear")}
-          >
-            <X />
-          </Button>
-        )}
+      <div className="toolbar">
+        <div className="filters">
+          {statuses.map((k, i) => {
+            const Icon = [Layers, TriangleAlert, Droplets, CalendarDays][i];
+            return (
+              <button
+                key={k}
+                className={"filter " + k}
+                aria-pressed={status === k}
+                onClick={() => setStatus(k)}
+              >
+                <Icon />
+                {t("filter." + k)}
+                <b>{data?.counts[k] ?? "–"}</b>
+              </button>
+            );
+          })}
+        </div>
+        <div className="search">
+          <Search />
+          <input
+            type="text"
+            aria-label={t("plants.search")}
+            placeholder={t("plants.search")}
+            value={text}
+            onChange={(e) => search(e.target.value)}
+            maxLength={80}
+          />
+          {text && (
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => search("")}
+              aria-label={t("common.clear")}
+            >
+              <X />
+            </Button>
+          )}
+        </div>
       </div>
       {isError ? (
         <div role="alert">
@@ -96,41 +178,101 @@ export function Collection({ today }: { today: string }) {
           <Button onClick={() => refetch()}>{t("common.retry")}</Button>
         </div>
       ) : isPending ? (
-        <p>{t("common.loading")}</p>
+        <div role="status" className="panel empty">
+          {t("common.loading")}
+        </div>
       ) : !data?.items.length ? (
         <div className="panel empty">
-          <Sprout />
-          <h2>{t(q ? "plants.noResults" : "plants.empty")}</h2>
-          <Button onClick={() => open({ kind: "add" })}>
-            {t("plants.add")}
-          </Button>
+          <Botanical small />
+          <h2>
+            {t(
+              q
+                ? "plants.noResults"
+                : isFiltered
+                  ? "filter.empty"
+                  : "plants.empty",
+            )}
+          </h2>
+          <div className="row wrap justify-center">
+            {isFiltered && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  search("");
+                  setStatus("all");
+                }}
+              >
+                <RotateCcw />
+                {t("filter.reset")}
+              </Button>
+            )}
+            {(!isFiltered || q) && (
+              <Button onClick={() => open({ kind: "add" })}>
+                {t("plants.add")}
+              </Button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="cards">
           {data.items.map((p) => (
             <article className="panel stack" key={p.id}>
-              <Avatar icon={p.icon} />
-              <h2>{p.name}</h2>
-              <p>{p.description}</p>
-              <p>
-                {t("plants.next")} · {formatDay(p.nextDueOn, l)}
-              </p>
-              <Quick p={p} send={send} today={data.today} />
-              <Button variant="ghost" onClick={() => show(p)}>
-                {t("water.history")}
-              </Button>
-              <div className="row">
-                <Button onClick={() => open({ kind: "edit", item: p })}>
-                  <Pencil />
-                  {t("common.edit")}
-                </Button>
-                <Button
-                  variant="ghost"
-                  aria-label={t("common.delete")}
-                  onClick={() => open({ kind: "delete", item: p })}
-                >
-                  <Trash2 />
-                </Button>
+              <div className="row spread">
+                <Avatar icon={p.icon} />
+                <div className="row actions">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("water.history")}
+                    title={t("water.history")}
+                    onClick={() => show(p)}
+                  >
+                    <History />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("common.edit")}
+                    title={t("common.edit")}
+                    onClick={() => open({ kind: "edit", item: p })}
+                  >
+                    <Pencil />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("common.delete")}
+                    title={t("common.delete")}
+                    onClick={() => {
+                      report("");
+                      open({ kind: "delete", item: p });
+                    }}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              </div>
+              <div>
+                <h2>{p.name}</h2>
+                <p className="sub">
+                  {t("status.period", { days: p.intervalDays })}
+                </p>
+              </div>
+              {p.description && <p className="excerpt">{p.description}</p>}
+              <div className="cardFoot stack">
+                <Status p={p} />
+                <dl>
+                  {[
+                    [t("plants.last"), p.lastWateredOn],
+                    [t("plants.next"), p.nextDueOn],
+                  ].map(([label, d]) => (
+                    <div key={label} className="row spread wrap">
+                      <dt>{label}</dt>
+                      <dd>{formatDay(d, l)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <Quick p={p} send={send} today={data.today} />
               </div>
             </article>
           ))}
@@ -182,7 +324,10 @@ export function Collection({ today }: { today: string }) {
               today={data?.today || today}
               cancel={() => open(undefined)}
               finish={() => {
-                if (dialog.kind === "add") search("");
+                if (dialog.kind === "add") {
+                  setStatus("all");
+                  search("");
+                }
                 open(undefined);
               }}
             />
