@@ -16,7 +16,7 @@
     "owner:rotate": "node --import tsx apps/api/cli.ts rotate",
     "spec:check": "openspec validate --all --strict",
     "test": "vitest run tests/unit",
-    "test:integration": "vitest run tests/integration",
+    "test:integration": "vitest run --no-file-parallelism tests/integration",
     "test:e2e": "bash tests/run-e2e.sh",
     "typecheck": "tsc -p apps/api --noEmit && tsc -p apps/web --noEmit",
     "lint": "eslint apps packages tests",

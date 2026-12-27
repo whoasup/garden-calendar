@@ -55,3 +55,45 @@ export const directory = z.strictObject({
   ),
 });
 export type Species = z.infer<typeof directory>["items"][number];
+export const iso = z.iso.date().refine((d) => d >= "1900-01-01");
+export const statuses = ["all", "overdue", "today", "upcoming"] as const;
+export type Filter = (typeof statuses)[number];
+const plain = (max: number) =>
+  z.string().refine((s) => Array.from(s).length <= max && !s.includes("\0"));
+export const fields = z.strictObject({
+  name: plantName,
+  description: plain(2000),
+  icon,
+  intervalDays: z.number().int().min(1).max(365),
+});
+export const edit = fields.extend({ careNotes: plain(10000).optional() });
+export const create = fields.extend({
+  speciesKey: speciesKey.nullish(),
+  lastWateredOn: iso,
+});
+export const plant = fields.extend({
+  id: z.uuid(),
+  speciesKey: speciesKey.nullable(),
+  lastWateredOn: iso,
+  nextDueOn: iso,
+  deltaDays: z.int(),
+  version: z.int().positive(),
+  status: z.enum(["overdue", "today", "upcoming"]),
+});
+export const detail = plant.extend({ careNotes: plain(10000) });
+export const list = clock.extend({
+  items: z.array(plant),
+  counts: z.record(z.enum(statuses), z.int().nonnegative()),
+});
+export type Plant = z.infer<typeof plant>;
+export type Details = z.infer<typeof detail>;
+export function addDays(date: string, days: number) {
+  if (
+    !iso.safeParse(date).success ||
+    !(days >= 1 && days <= 365 && Number.isInteger(days))
+  )
+    return "";
+  return new Date(Date.parse(date) + days * 86400000)
+    .toISOString()
+    .slice(0, 10);
+}

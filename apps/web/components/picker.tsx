@@ -154,22 +154,3 @@ export function Picker({
     </div>
   );
 }
-export function Draft() {
-  const t = useTranslations(),
-    [open, set] = useState(false),
-    [name, save] = useState<string>();
-  return (
-    <>
-      <Button onClick={() => set(true)}>{t("plants.add")}</Button>
-      {open && (
-        <Modal title={t("plants.selectSpecies")} close={() => set(false)}>
-          {name === undefined ? (
-            <Picker select={save} />
-          ) : (
-            <input aria-label={t("plants.name")} defaultValue={name} />
-          )}
-        </Modal>
-      )}
-    </>
-  );
-}
