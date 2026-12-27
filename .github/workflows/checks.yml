@@ -23,4 +23,6 @@ jobs:
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm spec:check && pnpm lint && pnpm typecheck && pnpm test
-      - run: pnpm db:migrate && pnpm test:integration && pnpm build
+      - run: pnpm db:migrate && pnpm db:seed && pnpm test:integration && pnpm i18n:check && pnpm build
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: node tests/reset.mjs && node tests/bench.mjs && pnpm test:e2e

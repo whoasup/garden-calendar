@@ -186,7 +186,7 @@ export function Collection({ today }: { today: string }) {
           <Botanical small />
           <h2>
             {t(
-              q
+              q && status==="all"
                 ? "plants.noResults"
                 : isFiltered
                   ? "filter.empty"

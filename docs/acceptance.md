@@ -112,3 +112,6 @@ These are expected outcomes. Record actual results in progress.md.
 | s10-self-host | R01.4 | SSR path | the deployed Wiki receives a direct HTTPS request | the internal API authenticates it and no internal URL or token appears in the document |
 | s10-self-host | R02.1 | Restore | a snapshot is loaded into a fresh database and sessions are revoked | after login, plant count, notes, watering dates, descriptions and intervals match |
 | s10-self-host | R02.2 | Failed migration | an upgrade migration fails on staging | incompatible services receive no traffic and the previous release is restored successfully |
+| s02-localized-public-site | T01.1 | Initial appearance | a guest visits without a saved preference | Latte is used in light mode and Mocha in dark mode without a flash of the other palette |
+| s02-localized-public-site | T01.2 | Remembered selection | the user selects Mocha or Latte and switches locale, reloads or signs out | the selected palette survives all transitions and the accessible control offers the other theme |
+| s02-localized-public-site | T01.3 | Private content | the owner edits a plant or opens the watering history | controls, popovers, overlays and status indicators inherit the theme and remain usable with a keyboard |
