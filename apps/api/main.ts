@@ -1,3 +1,4 @@
+import { catalog } from "./catalog";
 import { auth, errors } from "./auth";
 import "reflect-metadata";
 import { Module } from "@nestjs/common";
@@ -29,6 +30,7 @@ export async function application(db = pool()) {
   });
   if (process.env.NODE_ENV === "production") http.set("trust proxy", 1);
   auth(http, db);
+  catalog(http, db);
   http.use(errors);
   await app.init();
   return app;
