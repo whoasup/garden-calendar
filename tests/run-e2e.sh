@@ -5,6 +5,7 @@ export APP_ORIGIN=http://127.0.0.1:3000
 export OWNER_LOGIN=owner
 export TEST_PASS="$(node -p 'crypto.randomUUID()')"
 pnpm db:migrate
+pnpm db:seed
 printf '%s\n' "$TEST_PASS" | pnpm owner:create
 printf '%s\n' "$TEST_PASS" | pnpm owner:rotate
 node dist/apps/api/main.js &

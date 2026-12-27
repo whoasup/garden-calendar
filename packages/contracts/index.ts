@@ -25,3 +25,33 @@ export function safeTarget(target?: string) {
     ? target
     : "/dashboard";
 }
+export const icons = [
+  "leaf",
+  "sprout",
+  "flower",
+  "flower-2",
+  "tree-pine",
+  "tree-deciduous",
+  "trees",
+  "clover",
+] as const;
+export const icon = z.enum(icons);
+const short = z
+  .string()
+  .trim()
+  .normalize("NFC")
+  .refine((s) => Array.from(s).length <= 80 && !s.includes("\0"));
+export const query = short.default("");
+export const plantName = short.refine((s) => s.length > 0);
+export const speciesKey = z.string().regex(/^[a-z0-9-]{1,80}$/);
+export const directory = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      key: speciesKey,
+      latinName: z.string(),
+      names: z.strictObject({ en: plantName, ru: plantName }),
+      icon,
+    }),
+  ),
+});
+export type Species = z.infer<typeof directory>["items"][number];

@@ -7,3 +7,4 @@ Record each outcome as PASS, FAIL or BLOCKED with a date, commit, command and sc
 | s01 | F01–F02 | Vitest, Supertest, WebKit | Local PostgreSQL 17, migration replay, readiness failure, typecheck, lint and production build passed | Docker CI pending |
 | s02 | I01, I02, L01, T01 | public.spec.ts, start.spec.ts | 4 Playwright checks passed in Chromium and WebKit, 151 keys per locale | Private routes follow |
 | s03-owner-session | A01–A04 | auth.test, return.test, login.spec | PostgreSQL, Chromium and WebKit passed | See release verification |
+| s04-species-catalog | C01–C02 | catalog.test.ts | Seed replay, case and literal matching passed, picker flow follows | See release verification |

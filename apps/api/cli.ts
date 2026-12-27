@@ -1,3 +1,4 @@
+import { seed } from "./catalog";
 import { provision } from "./auth";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
@@ -5,6 +6,7 @@ import { pool, atomic } from "./core";
 const command = process.argv[2];
 const db = pool(command === "migrate");
 async function run() {
+  if (command === "seed") return seed(db);
   if (command === "migrate")
     return atomic(db, async (c) => {
       await c.query("SELECT pg_advisory_xact_lock(124321)");
