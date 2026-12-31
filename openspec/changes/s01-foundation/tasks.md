@@ -8,5 +8,5 @@
 
 ## 2. Acceptance
 
-- [ ] 2.1 Verify clean boot, database outage, recovery and a production build.
-- [ ] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.
+- [x] 2.1 Verify clean boot, database outage, recovery and a production build.
+- [x] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.

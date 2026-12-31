@@ -1,6 +1,6 @@
 # Self-hosting contract
 
-These are deliverables for s10. The specification archive does not contain executable application images or Compose services yet. The final English RUNBOOK.md must replace assumptions with commands verified on a disposable staging host.
+See the [operator runbook](../RUNBOOK.md) for executable steps. This document records operational requirements.
 
 ## Host and configuration
 
@@ -20,27 +20,6 @@ Use a Linux host, Docker Engine and Compose v2, a DNS name and inbound TCP 80 an
 | OWNER_LOGIN | CLI account name. Read the password through a hidden prompt |
 
 Create database roles and grants on first boot. Mount secrets only where required. Allow DATABASE_URL locally. Keep real environment files, dumps and secrets out of Git, image layers, browser variables, logs and CI artifacts. The fixed application host and private internal URL must be validated before serving requests.
-
-## Target command interface
-
-Prepare server-side configuration and private secrets first. Export APP_DOMAIN in the operator shell for the final check. The Compose run jobs must override normal service startup. The final commands must work from the repository root.
-
-```bash
-plant_compose() { docker compose --env-file .env -f compose.production.yaml "$@"; }
-plant_compose config --quiet
-plant_compose pull
-plant_compose up -d --wait db
-plant_compose run --rm migrate
-plant_compose run --rm api pnpm db:seed
-plant_compose run --rm api pnpm owner:create
-plant_compose up -d --wait api web caddy
-plant_compose ps
-curl --fail --silent --show-error "https://${APP_DOMAIN}/api/v1/health/ready"
-```
-
-Use a least-privilege seed job and an interactive account command. Repeating provisioning must preserve the password. The operator command plant_compose run --rm api pnpm owner:rotate must revoke previous sessions.
-
-Check TLS, both localized landing pages, login and dashboard. Create a test plant and verify its Wiki over the reverse proxy. Inspect cache headers and direct server-rendered content before hydration. Confirm the internal API hostname and cookies are absent from HTML. Recreate containers while preserving volumes and confirm the history, care notes and credentials. Never remove live volumes during normal operations.
 
 ## Backup, recovery and rollback
 

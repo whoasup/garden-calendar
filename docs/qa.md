@@ -5,7 +5,7 @@ The acceptance matrix records expected outcomes. Results belong in progress.md. 
 | Level | Tools | Coverage |
 |---|---|---|
 | Unit | Vitest with injectable Clock | Dates, Moscow transitions, validators, language selection, plural branches and safe redirects |
-| Component | Testing Library, user-event and MSW | Slow search, pending states, forms, language changes, stale drafts, filter counts and accessibility |
+| Component | Playwright locators and route interception | Slow search, pending states, forms, language changes, stale drafts, filter counts and accessibility |
 | Integration | Supertest and real PostgreSQL | OpenAPI, cookies, Origin, permissions, SQL, rollback, concurrency, private notes |
 | SSR | Direct HTTP and Playwright with scripts disabled | Visible HTML text and fields, redirect status, 404, no-store, authenticated versus guest payloads |
 | End to end | Chromium and WebKit | Full journeys, two browser contexts, mobile layout, hydration and localization |

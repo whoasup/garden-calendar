@@ -8,5 +8,5 @@
 
 ## 2. Acceptance
 
-- [ ] 2.1 Verify login and logout in both languages, revocation, two devices and rejection of stale sessions.
-- [ ] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.
+- [x] 2.1 Verify login and logout in both languages, revocation, two devices and rejection of stale sessions.
+- [x] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.

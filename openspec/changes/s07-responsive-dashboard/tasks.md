@@ -8,5 +8,5 @@
 
 ## 2. Acceptance
 
-- [ ] 2.1 Verify 320, 390, 768, 1024, 1440 and 1920 pixel views in both languages and cross Moscow midnight.
-- [ ] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.
+- [x] 2.1 Verify 320, 390, 768, 1024, 1440 and 1920 pixel views in both languages and cross Moscow midnight.
+- [x] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.

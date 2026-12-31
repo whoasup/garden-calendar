@@ -8,7 +8,19 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({ baseURL, ignoreHTTPSErrors: true });
-  await page.goto("/");
+  // Chromium can observe Docker recreating bridge interfaces during startup.
+  // Retry only this read-only navigation on that specific transport error.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await page.goto("/");
+      break;
+    } catch (error) {
+      if (attempt >= 3 || !String(error).includes("net::ERR_NETWORK_CHANGED"))
+        throw error;
+      console.warn("Docker network changed during guest navigation. Retrying.");
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+    }
+  }
   await expect(page).toHaveURL(baseURL + "/en");
   await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
     "href",

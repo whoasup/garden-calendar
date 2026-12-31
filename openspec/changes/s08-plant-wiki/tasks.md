@@ -8,5 +8,5 @@
 
 ## 2. Acceptance
 
-- [ ] 2.1 Inspect all three initial HTML responses in both locales, then edit, reload, verify dashboard agreement and test cross-session isolation.
-- [ ] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.
+- [x] 2.1 Inspect all three initial HTML responses in both locales, then edit, reload, verify dashboard agreement and test cross-session isolation.
+- [x] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.

@@ -43,7 +43,31 @@ test("I02 K03 K04 protect drafts and redirect after expiry", async ({
   });
   const { id } = await r.json();
   await page.goto("/en/wiki/" + id + "/edit");
-  await page.locator("#careNotes").fill("Unsaved");
+  const longNote = "x".repeat(10001);
+  const notes = page.locator("#careNotes");
+  await notes.fill(longNote);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("form").getByRole("alert")).toContainText("10,000");
+  await expect(notes).toHaveValue(longNote);
+  expect(
+    (
+      await context.request.patch("/api/v1/plants/" + id, {
+        headers: { ...headers, "X-Plant-Version": "1" },
+        data: {
+          name,
+          description: "",
+          icon: "leaf",
+          intervalDays: 4,
+          careNotes: longNote,
+        },
+      })
+    ).status(),
+  ).toBe(400);
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("No care notes yet")).toBeVisible();
+  await page.getByRole("link", { name: "Edit plant" }).click();
+  await notes.fill("Unsaved");
   page.once("dialog", (d) => d.dismiss());
   await page.getByRole("button", { name: "Change language" }).click();
   await expect(page.locator("#careNotes")).toHaveValue("Unsaved");
