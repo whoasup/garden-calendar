@@ -2,7 +2,7 @@
 # Only run on an isolated hosted CI runner. All fixtures are disposable.
 set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" = true && "${RUNNER_ENVIRONMENT:-}" = github-hosted ]]
-export APP_DOMAIN=127.0.0.1 APP_ORIGIN=https://127.0.0.1 OWNER_LOGIN=owner
+export APP_DOMAIN=localhost APP_ORIGIN=https://localhost OWNER_LOGIN=owner
 export TEST_PASS="$(openssl rand -hex 24)"
 echo "::add-mask::$TEST_PASS"
 export BACKUP_DIR="$RUNNER_TEMP/backups" BACKUP_CERT="$RUNNER_TEMP/public.pem" BACKUP_KEY="$RUNNER_TEMP/private.pem"
@@ -12,8 +12,9 @@ infra/prepare.sh
 stack(){ docker compose -f compose.production.yaml "$@"; }
 restore_stack(){ docker compose -p "$RESTORE_PROJECT" -f compose.production.yaml "$@"; }
 ready(){
+  echo "Checking HTTPS and authenticated SSR on $APP_DOMAIN"
   curl -kfsS --retry 15 --retry-all-errors --retry-delay 2 "$APP_ORIGIN/api/v1/health/ready"
-  [[ "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1/)" = 308 ]]
+  [[ "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost/)" = 308 ]]
   node tests/https.mjs
 }
 stack config --quiet
