@@ -15,6 +15,22 @@ ready(){
   echo "Checking HTTPS and authenticated SSR on $APP_DOMAIN"
   curl -kfsS --retry 15 --retry-all-errors --retry-delay 2 "$APP_ORIGIN/api/v1/health/ready"
   [[ "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost/)" = 308 ]]
+  # Docker creates several veth pairs. Chromium cancels in-flight navigation
+  # when Linux finishes IPv6 address assignment, even after HTTP is ready.
+  local previous="" current="" stable=0
+  for _ in {1..25}; do
+    current=$(ip -o address show | awk '{print $2,$3,$4}' | sort)
+    if [[ -n "$current" && "$current" == "$previous" ]]; then
+      stable=$((stable+1))
+    else
+      stable=0
+    fi
+    previous=$current
+    if ((stable >= 5)); then break; fi
+    sleep 1
+  done
+  ((stable >= 5)) || { echo "Host interfaces did not stabilize" >&2; return 1; }
+  curl -kfsS "$APP_ORIGIN/en/login" >/dev/null
   node tests/https.mjs
 }
 stack config --quiet
