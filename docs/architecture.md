@@ -7,9 +7,9 @@ Use a TypeScript strict pnpm monorepo. One browser origin serves both Next.js an
 | Location | Responsibility |
 |---|---|
 | apps/web | Next.js App Router, React, next-intl, server reads, TanStack Query and Form, shadcn/ui, Tailwind CSS and lucide-react |
-| apps/api | NestJS config, health, auth, species, plants, waterings, PostgreSQL and injectable clock modules |
+| apps/api | NestJS application with routes registered on the Express adapter, PostgreSQL and injectable time functions |
 | packages/contracts | Strict Zod input and response schemas, inferred types, stable enums and error codes without server imports |
-| apps/api/db | Parameterized pg queries, versioned migrations using node-pg-migrate and idempotent species seed |
+| apps/api/db | Parameterized pg queries, ordered SQL migrations with a transaction-scoped advisory lock and idempotent species seed |
 | tests/e2e | Playwright with real services and isolated data |
 | infra | Multi-stage images, proxy, backup, restore and smoke checks |
 

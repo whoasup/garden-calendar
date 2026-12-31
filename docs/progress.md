@@ -1,41 +1,42 @@
 # Implementation log
 
-Record each outcome as PASS, FAIL or BLOCKED with a date, commit, command and scenario IDs.
+See [release verification](RELEASE.md) for commands, timings, failures, fixes and remaining manual checks. Stages 1–9 were integrated on December 27, 2026. The deployment rehearsal continued on December 31.
 
 | Change and commit | Scenario IDs | Test or manual evidence | Command and outcome | Remaining work |
 |---|---|---|---|---|
-| s01 | F01–F02 | Vitest, Supertest, WebKit | Local PostgreSQL 17, migration replay, readiness failure, typecheck, lint and production build passed | Docker CI pending |
-| s02 | I01, I02, L01, T01 | public.spec.ts, start.spec.ts | 4 Playwright checks passed in Chromium and WebKit, 151 keys per locale | Private routes follow |
-| s03-owner-session | A01–A04 | auth.test, return.test, login.spec | PostgreSQL, Chromium and WebKit passed | See release verification |
-| s04-species-catalog | C01–C02 | catalog.test.ts | Seed replay, case and literal matching passed, picker flow follows | See release verification |
-| s05-plant-collection | P01–P04, C02 | collection.spec, plants.test, dates.test | CRUD passed in both browsers and PostgreSQL | See release verification |
-| s06-watering-log | W01–W03 | watering.test.ts | Race, duplicate, conflict, chronology and single-event checks passed | See release verification |
-| s07-responsive-dashboard | D01–D04 | water.spec and collection.spec | 4 Chromium and WebKit journeys passed | See release verification |
-| s08-plant-wiki | K01–K04 | wiki.spec.ts | Both browsers, both languages, script-free reads and editor fields, guest isolation, 404 and edit passed | See release verification |
-| s09-release-checks | Q01–Q02 | See verification index | PASS locally, including browser and contract canary checks | Remote CI and manual checks pending |
+| s01 · `3a6ddd7` | F01–F02 | Vitest, Supertest, WebKit | Local PostgreSQL 17, migration replay, readiness failure, typecheck, lint and production build passed | See container rehearsal |
+| s02 · `f820767` | I01, I02, L01, T01 | public.spec.ts, start.spec.ts | 4 Playwright checks passed in Chromium and WebKit, 151 keys per locale | See s08 |
+| s03-owner-session · `3fe751c` | A01–A04 | auth.test, return.test, login.spec | PostgreSQL, Chromium and WebKit passed | See release verification |
+| s04-species-catalog · `da8352c` | C01–C02 | catalog.test.ts | Seed replay, case and literal matching passed, picker exercised in s05 | See release verification |
+| s05-plant-collection · `ff86dec` | P01–P04, C02 | collection.spec, plants.test, dates.test | CRUD passed in both browsers and PostgreSQL | See release verification |
+| s06-watering-log · `7fadf15` | W01–W03 | watering.test.ts | Race, duplicate, conflict, chronology and single-event checks passed | See release verification |
+| s07-responsive-dashboard · `69de97a` | D01–D04 | water.spec and collection.spec | 4 Chromium and WebKit journeys passed | See release verification |
+| s08-plant-wiki · `136567f` | K01–K04 | wiki.spec.ts | Both browsers, both languages, script-free reads and editor fields, guest isolation, 404 and edit passed | See release verification |
+| s09-release-checks · `f50b8c0` | Q01–Q02 | See verification index | PASS in [verify](https://github.com/whoasup/garden-calendar/actions/runs/52922021923/job/163844157736), local contract canary rejected | See release verification |
+| s10-self-host · `d559f6d`, `19d4962` | R01–R02 | tests/containers.sh, tests/https.mjs | PASS in disposable Docker deployment | Live host, external vault and public DNS are outside the rehearsal |
 
-## Verification index · 2026-12-27
+## Verification index · 2026-12-31
 
 Local runs use Node 24.24, PostgreSQL 17, Linux x86-64, Xeon Platinum 8573C, 9 visible CPUs and approximately 10 GiB visible memory on a shared runner. This is not the proposed dedicated 2 vCPU host. Commands from the project root were `pnpm spec:check`, `pnpm db:migrate`, `pnpm db:seed`, `pnpm test`, `pnpm test:integration`, `pnpm lint`, `pnpm typecheck`, `pnpm i18n:check`, `pnpm build`, `node tests/reset.mjs`, `node tests/bench.mjs` and `pnpm test:e2e`. The test database is disposable. The contract canary used an ISO timestamp instead of a date in a temporary copy of the valid payload. Vitest rejected the copy as expected. See the release report for the final run and exceptions.
 
-The matrix below links each acceptance ID to its test family. “Suite” means the indicated checks exercised the behavior. Tests group multiple scenarios and do not provide independent per-row certification. “Partial” identifies additional manual or failure-path checks still required. Browser sizes are emulated. Keyboard automation covers focus, Enter, Tab and Escape. Physical devices, screen readers, 200% browser zoom, full manual keyboard traversal and the external CI environment are unverified.
+The matrix below links each acceptance ID to its test family. “Suite” means the indicated checks exercised the behavior. Tests group multiple scenarios and do not provide independent per-row certification. “Partial” identifies additional manual or failure-path checks still required. Browser sizes are emulated. Keyboard automation covers focus, Enter, Tab and Escape. Physical devices, screen readers, 200% browser zoom and full manual keyboard traversal are unverified.
 
 | Scenario | Behavior | Evidence family | Scope |
 |---|---|---|---|
 | F01.1 | Empty database | health.test, clock.test, start.spec | Suite |
-| F01.2 | Restart | health.test, clock.test, start.spec | Partial |
+| F01.2 | Restart | containers.sh | Suite |
 | F02.1 | Connection lost | health.test, clock.test, start.spec | Suite |
-| F02.2 | Recovery | health.test, clock.test, start.spec | Partial |
-| F02.3 | Invalid configuration | health.test, clock.test, start.spec | Suite |
+| F02.2 | Recovery | containers.sh | Suite |
+| F02.3 | Invalid configuration | config.test | Suite |
 | I01.1 | First visit | edge.spec, public.spec, calendar.spec, messages.mjs | Suite |
 | I01.2 | Preference | edge.spec, public.spec, calendar.spec, messages.mjs | Suite |
 | I01.3 | Direct link | edge.spec, public.spec, calendar.spec, messages.mjs | Suite |
 | I01.4 | Fallback | edge.spec, public.spec, calendar.spec, messages.mjs | Suite |
 | I01.5 | Unknown prefix | edge.spec, public.spec, calendar.spec, messages.mjs | Suite |
 | I02.1 | Preserved location | edge.spec, public.spec, calendar.spec, messages.mjs | Suite |
-| I02.2 | Unsaved form | edge.spec, public.spec, calendar.spec, messages.mjs | Partial |
+| I02.2 | Unsaved form | recovery.spec | Suite |
 | I02.3 | Catalog drift | edge.spec, public.spec, calendar.spec, messages.mjs | Suite |
-| I02.4 | Moscow dates | edge.spec, public.spec, calendar.spec, messages.mjs | Partial |
+| I02.4 | Moscow dates | edge.spec, public.spec, calendar.spec, messages.mjs | Suite |
 | L01.1 | Anonymous visit | edge.spec, public.spec, wiki.spec | Suite |
 | L01.2 | Public boundaries | edge.spec, public.spec, wiki.spec | Partial |
 | L01.3 | Discovery | edge.spec, public.spec, wiki.spec | Partial |
@@ -47,7 +48,7 @@ The matrix below links each acceptance ID to its test family. “Suite” means 
 | A02.3 | Throttling | auth.test, return.test, login.spec, edge.spec | Suite |
 | A03.1 | Guest request | auth.test, return.test, login.spec, edge.spec | Suite |
 | A03.2 | Foreign origin | auth.test, return.test, login.spec, edge.spec | Suite |
-| A03.3 | Expiration | auth.test, return.test, login.spec, edge.spec | Partial |
+| A03.3 | Expiration | auth.test | Suite |
 | A03.4 | Logout | auth.test, return.test, login.spec, edge.spec | Suite |
 | A04.1 | Ordinary login | auth.test, return.test, login.spec, edge.spec | Suite |
 | A04.2 | Private destination | auth.test, return.test, login.spec, edge.spec | Suite |
@@ -59,11 +60,11 @@ The matrix below links each acceptance ID to its test family. “Suite” means 
 | C01.4 | Bilingual lookup | catalog.test, collection.spec, water.spec | Suite |
 | C02.1 | From catalog | catalog.test, collection.spec, water.spec | Suite |
 | C02.2 | No match | catalog.test, collection.spec, water.spec | Suite |
-| C02.3 | Directory outage | catalog.test, collection.spec, water.spec | Partial |
+| C02.3 | Directory outage | recovery.spec | Suite |
 | P01.1 | Same species | dates.test, plants.test, collection.spec, wiki.spec | Suite |
 | P01.2 | Manual creation | dates.test, plants.test, collection.spec, wiki.spec | Suite |
 | P01.3 | Mandatory date | dates.test, plants.test, collection.spec, wiki.spec | Suite |
-| P01.4 | Event failure | dates.test, plants.test, collection.spec, wiki.spec | Partial |
+| P01.4 | Event failure | plants.test | Suite |
 | P02.1 | Boundaries | dates.test, plants.test, collection.spec, wiki.spec | Suite |
 | P02.2 | Invalid values | dates.test, plants.test, collection.spec, wiki.spec | Suite |
 | P02.3 | Plain text | dates.test, plants.test, collection.spec, wiki.spec | Suite |
@@ -71,7 +72,7 @@ The matrix below links each acceptance ID to its test family. “Suite” means 
 | P03.1 | Search | dates.test, plants.test, collection.spec, wiki.spec | Suite |
 | P03.2 | Interval change | dates.test, plants.test, collection.spec, wiki.spec | Suite |
 | P03.3 | Conflict | dates.test, plants.test, collection.spec, wiki.spec | Suite |
-| P04.1 | Cancel | dates.test, plants.test, collection.spec, wiki.spec | Partial |
+| P04.1 | Cancel | water.spec | Suite |
 | P04.2 | Confirm | dates.test, plants.test, collection.spec, wiki.spec | Suite |
 | W01.1 | Ordinary watering | watering.test, water.spec, edge.spec | Suite |
 | W01.2 | Two devices | watering.test, water.spec, edge.spec | Suite |
@@ -95,12 +96,12 @@ The matrix below links each acceptance ID to its test family. “Suite” means 
 | D03.2 | Wide desktop | dates.test, clock.test, calendar.spec, quality.spec, water.spec | Suite |
 | D03.3 | Keyboard | dates.test, clock.test, calendar.spec, quality.spec, water.spec | Partial |
 | D03.4 | Without color | dates.test, clock.test, calendar.spec, quality.spec, water.spec | Partial |
-| D04.1 | First login | dates.test, clock.test, calendar.spec, quality.spec, water.spec | Partial |
+| D04.1 | First login | collection.spec | Suite |
 | D04.2 | No results | dates.test, clock.test, calendar.spec, quality.spec, water.spec | Suite |
 | D04.3 | Offline | dates.test, clock.test, calendar.spec, quality.spec, water.spec | Suite |
 | K01.1 | Initial visit | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
-| K01.2 | Search | wiki.spec, edge.spec, quality.spec, plants.test | Partial |
-| K01.3 | Empty collection | wiki.spec, edge.spec, quality.spec, plants.test | Partial |
+| K01.2 | Search | water.spec | Suite |
+| K01.3 | Empty collection | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
 | K01.4 | Navigation | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
 | K02.1 | Index HTML | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
 | K02.2 | Detail HTML | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
@@ -109,27 +110,43 @@ The matrix below links each acceptance ID to its test family. “Suite” means 
 | K02.5 | Unavailable API | wiki.spec, edge.spec, quality.spec, plants.test | Partial |
 | K03.1 | Shared fields | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
 | K03.2 | Private notes | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
-| K03.3 | Validation | wiki.spec, edge.spec, quality.spec, plants.test | Partial |
+| K03.3 | Validation | recovery.spec, wiki.spec, edge.spec, quality.spec, plants.test | Suite |
 | K03.4 | Conflict | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
-| K03.5 | Cancel | wiki.spec, edge.spec, quality.spec, plants.test | Partial |
+| K03.5 | Cancel | recovery.spec, wiki.spec, edge.spec, quality.spec, plants.test | Suite |
 | K03.6 | Other edits | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
 | K04.1 | Guest deep link | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
 | K04.2 | Cache isolation | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
-| K04.3 | Deleted entry | wiki.spec, edge.spec, quality.spec, plants.test | Partial |
-| K04.4 | Session expires | wiki.spec, edge.spec, quality.spec, plants.test | Partial |
+| K04.3 | Deleted entry | wiki.spec, edge.spec, quality.spec, plants.test | Suite |
+| K04.4 | Session expires | recovery.spec | Suite |
 | Q01.1 | Two devices | edge.spec, quality.spec, contracts.test, bench.mjs, wiki.spec, Garden CI | Suite |
-| Q01.2 | Clean installation | edge.spec, quality.spec, contracts.test, bench.mjs, wiki.spec, Garden CI | Partial |
+| Q01.2 | Clean installation | water.spec | Suite |
 | Q02.1 | Contract break | edge.spec, quality.spec, contracts.test, bench.mjs, wiki.spec, Garden CI | Suite |
 | Q02.2 | Latency | edge.spec, quality.spec, contracts.test, bench.mjs, wiki.spec, Garden CI | Partial |
 | Q02.3 | Accessibility | edge.spec, quality.spec, contracts.test, bench.mjs, wiki.spec, Garden CI | Partial |
 | Q02.4 | Language coverage | edge.spec, quality.spec, contracts.test, bench.mjs, wiki.spec, Garden CI | Partial |
-| Q02.5 | Privacy regression | edge.spec, quality.spec, contracts.test, bench.mjs, wiki.spec, Garden CI | Partial |
-| R01.1 | Clean server | RUNBOOK.md and infra/ | Staging |
-| R01.2 | Network boundary | RUNBOOK.md and infra/ | Staging |
-| R01.3 | Restart | RUNBOOK.md and infra/ | Staging |
-| R01.4 | SSR path | RUNBOOK.md and infra/ | Staging |
-| R02.1 | Restore | RUNBOOK.md and infra/ | Staging |
-| R02.2 | Failed migration | RUNBOOK.md and infra/ | Staging |
-| T01.1 | Initial appearance | public.spec, quality.spec, water.spec | Partial |
-| T01.2 | Remembered selection | public.spec, quality.spec, water.spec | Suite |
-| T01.3 | Private content | public.spec, quality.spec, water.spec | Partial |
+| Q02.5 | Privacy regression | recovery.spec | Suite |
+| R01.1 | Clean server | containers.sh, https.mjs, RUNBOOK.md | Docker rehearsal |
+| R01.2 | Network boundary | containers.sh, https.mjs, RUNBOOK.md | Docker rehearsal |
+| R01.3 | Restart | containers.sh, https.mjs, RUNBOOK.md | Docker rehearsal |
+| R01.4 | SSR path | containers.sh, https.mjs, RUNBOOK.md | Docker rehearsal |
+| R02.1 | Restore | containers.sh, https.mjs, RUNBOOK.md | Docker rehearsal |
+| R02.2 | Failed migration | containers.sh, https.mjs, RUNBOOK.md | Docker rehearsal |
+| T01.1 | Initial appearance | public.spec, quality.spec, recovery.spec, water.spec | Partial |
+| T01.2 | Remembered selection | public.spec, quality.spec, recovery.spec, water.spec | Suite |
+| T01.3 | Private content | public.spec, quality.spec, recovery.spec, water.spec | Partial |
+
+## Manual review and remaining coverage
+
+The following checks supplement the suites. Source inspection confirms the intended safeguards and identifies what still needs an independent environment or a focused failure test. For reproduction use the corresponding scenario in [acceptance.md](acceptance.md) and the [reference journey](qa.md).
+
+| Cases | Reviewed evidence | Additional verification |
+|---|---|---|
+| I02.4, D01.4 | core.ts uses the Moscow zone, client formatDay uses UTC for calendar values and the clock test covers the rollover boundary. | Run two physical devices across a real Moscow midnight. |
+| L01.2, L01.3 | Public metadata comes from localized catalogs. sitemap.ts emits only /en and /ru. The guest marker test reads public, sitemap and protected responses. The HTTPS smoke test checks canonical origin and HTML language. | Check the deployed public domain, redirects and both alternate URLs after DNS setup. |
+| P02.4 | Only the interface locale changes in Header. The editor and Wiki use the saved plant record and render owner input as plain text. | Confirm the expected personal spellings after importing an existing collection. |
+| W01.4 | Row locking and the equal-date return precede the stale-version check. watering.test exercises the duplicate case. The client invalidates the collection query after an uncertain mutation. | Interrupt a response after commit and verify exactly one entry on reload. |
+| D02.1 | The query orders by due date, lowercase name and UUID in one snapshot. | Verify ties on the actual production collation. |
+| D03.3, D03.4, T01.1, T01.3 | status.tsx pairs icons with localized text. The first head script selects the theme when there is no cookie. Automated checks exercise both palettes, keyboard navigation, widths and contrast. | Test initial paint on a slow device, physical keyboards, color filters and screen readers. |
+| K01.3, K03.3, K03.5, K04.3 | The Wiki checks empty results separately from a failed read. The shared editor validates notes, prompts on discard and returns to the article. Deletion and detail reads share one plant ID. | Exercise device Back during a dirty draft and verify behavior after another session deletes the plant. |
+| K02.5 | The server fetch uses no-store and throws on service failure. The localized error boundary exposes retry. The container drill checks API readiness with the database offline. | Induce an error only on the internal Wiki fetch and confirm the recovery view in both languages. |
+| Q02.2–Q02.4 | Benchmarks, catalogs, browser journeys, axe and hydration checks cover the release paths. | Repeat on the reference machine with assistive technology and the full manual locale matrix. |

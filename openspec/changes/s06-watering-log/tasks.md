@@ -8,5 +8,5 @@
 
 ## 2. Acceptance
 
-- [ ] 2.1 Verify concurrent taps, sole-date correction, both undo paths and reload consistency.
-- [ ] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.
+- [x] 2.1 Verify concurrent taps, sole-date correction, both undo paths and reload consistency.
+- [x] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.

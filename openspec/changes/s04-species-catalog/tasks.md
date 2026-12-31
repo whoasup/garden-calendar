@@ -8,5 +8,5 @@
 
 ## 2. Acceptance
 
-- [ ] 2.1 Seed twice, search in both languages and open a manual draft with the directory offline.
-- [ ] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.
+- [x] 2.1 Seed twice, search in both languages and open a manual draft with the directory offline.
+- [x] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.

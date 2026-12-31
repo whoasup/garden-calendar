@@ -1,6 +1,6 @@
 # User experience
 
-All quoted labels illustrate the English locale. The Russian interface uses the corresponding message catalog. Use a light shadcn/ui theme, neutral surfaces, a green primary action, Lucide icons, readable system fonts and consistent spacing.
+All quoted labels illustrate the English locale. The Russian interface uses the corresponding message catalog. Use Catppuccin Latte and Mocha palettes with accessible contrast adjustments, neutral surfaces, green primary actions and Lucide icons. The first visit follows the browser color scheme. Explicit choices persist across navigation, language changes, reloads and logout. Use the locally bundled Manrope and Lora fonts.
 
 ## Public page
 

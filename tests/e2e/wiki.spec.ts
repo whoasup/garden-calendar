@@ -68,4 +68,11 @@ test("K01–K04 Wiki renders privately, edit propagates, scripts optional for re
     headers: { ...headers, "X-Plant-Version": "2" },
   });
   expect((await page.goto(href))?.status()).toBe(404);
+  await page.goto("/en/wiki");
+  await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByText("Your added plants will appear here."),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Add plant" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
 });

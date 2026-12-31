@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 export function proxy(req: NextRequest) {
-  const url = req.nextUrl.clone();
+  const url = new URL(
+    req.nextUrl.pathname,
+    process.env.APP_ORIGIN || req.nextUrl.origin,
+  );
+  url.search = req.nextUrl.search;
   const first = url.pathname.split("/")[1];
   if (!["", "login", "dashboard", "wiki"].includes(first))
     return NextResponse.next();

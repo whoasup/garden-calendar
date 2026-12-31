@@ -8,9 +8,9 @@
 
 ## 2. Acceptance
 
-- [ ] 2.1 Open both landing pages without JavaScript and verify locale selection, public copy and absence of owner data.
-- [ ] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.
+- [x] 2.1 Open both landing pages without JavaScript and verify locale selection, public copy and absence of owner data.
+- [x] 2.2 Run the applicable AGENTS.md checks and record commands, results and scenario IDs in docs/progress.md.
 
 ## 3. Appearance
 
-- [ ] 3.1 Add Latte and Mocha tokens and test switching, persistence and accessibility.
+- [x] 3.1 Add Latte and Mocha tokens and test switching, persistence and accessibility.

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { watering } from "./watering";
 import { plants } from "./plants";
 import { catalog } from "./catalog";
@@ -17,6 +18,26 @@ export async function application(db = pool()) {
   });
   const http: Express = app.getHttpAdapter().getInstance();
   http.disable("x-powered-by");
+  http.use((req, res, next) => {
+    const requestId = randomUUID();
+    res.setHeader("X-Request-Id", requestId);
+    if (process.env.NODE_ENV === "production") {
+      const start = performance.now();
+      res.once("finish", () => {
+        // Express supplies the registered template. Never fall back to the raw URL.
+        console.info(
+          JSON.stringify({
+            requestId,
+            route: req.route?.path ?? "unmatched",
+            method: req.method,
+            status: res.statusCode,
+            elapsedMs: Math.round(performance.now() - start),
+          }),
+        );
+      });
+    }
+    next();
+  });
   http.use(express.json({ limit: "128kb" }));
   http.get("/api/v1/health/live", (_req, res) => {
     res.json({ ok: true });

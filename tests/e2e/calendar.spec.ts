@@ -54,6 +54,11 @@ test("D01 D02 midnight refresh, retry, empty filter and query preservation", asy
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.locator("article")).toContainText("Water today");
   await expect(page.locator("article")).toContainText("Overdue by 1 day");
+  await page.getByRole("button", { name: "Change language" }).click();
+  await expect(page.locator("article")).toContainText("Просрочено на 1 день");
+  await expect(page.locator(".dateline")).toContainText("18 мар");
+  await page.getByRole("button", { name: "Сменить язык" }).click();
+  await expect(page.locator(".dateline")).toContainText("Mar 18");
   await page.getByRole("button", { name: /Later/ }).click();
   await expect(page.getByText("No plants match this filter")).toBeVisible();
   await page.getByRole("button", { name: "Change language" }).click();

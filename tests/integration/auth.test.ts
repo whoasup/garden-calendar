@@ -36,7 +36,18 @@ test("A01–A03 isolated sessions, origin, rotation and throttling", async () =>
     .expect(204);
   await read(a).expect(401);
   await read(b).expect(200);
+  const expiring = (await post().expect(200)).headers["set-cookie"][0].split(
+    ";",
+  )[0];
+  await db.query(
+    "UPDATE sessions SET created_at=now()-interval '2 days',expires_at=now()-interval '1 day'",
+  );
+  await read(expiring).expect(401);
+  const rotated = (await post().expect(200)).headers["set-cookie"][0].split(
+    ";",
+  )[0];
   await provision(db, login, randomUUID(), true);
+  await read(rotated).expect(401);
   await read(b).expect(401);
   for (let i = 0; i < 5; i++) await post().expect(401);
   await post().expect(429);
