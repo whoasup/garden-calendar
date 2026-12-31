@@ -9,26 +9,31 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ baseURL, ignoreHTTPSErrors: true });
   // Chromium can observe Docker recreating bridge interfaces during startup.
-  // Retry only this read-only navigation on that specific transport error.
-  for (let attempt = 1; ; attempt++) {
-    try {
-      await page.goto("/");
-      break;
-    } catch (error) {
-      if (attempt >= 3 || !String(error).includes("net::ERR_NETWORK_CHANGED"))
-        throw error;
-      console.warn("Docker network changed during guest navigation. Retrying.");
-      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+  // Only repeat a guest GET on that exact transport error.
+  async function visit(path) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await page.goto(path);
+        break;
+      } catch (error) {
+        if (attempt >= 3 || !String(error).includes("net::ERR_NETWORK_CHANGED"))
+          throw error;
+        console.warn(
+          "Docker network changed during guest navigation. Retrying.",
+        );
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
     }
   }
+  await visit("/");
   await expect(page).toHaveURL(baseURL + "/en");
   await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
     "href",
     baseURL + "/en",
   );
-  await page.goto("/ru");
+  await visit("/ru");
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-  await page.goto("/en/login");
+  await visit("/en/login");
   await page.locator("#login").fill("owner");
   await page.locator("#password").fill(process.env.TEST_PASS);
   await page.getByRole("button", { name: "Sign in" }).click();
