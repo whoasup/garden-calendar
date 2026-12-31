@@ -98,7 +98,6 @@ button:disabled {
 button,
 a {
   transition:
-    background 0.16s,
     box-shadow 0.16s,
     transform 0.16s;
 }

@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
-test("D01 D02 D03 W01–W03 mobile owner records and undoes a watering", async ({
+test("Q01 D01–D03 W01–W03 owner journey from landing to logout with both undo paths", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const name = "Cactus " + Date.now();
-  await page.goto("/en/login");
+  await page.goto("/en");
+  await page.locator('main a[href="/en/login"]').first().click();
   await page.getByLabel("Username").fill("owner");
   await page.locator("#password").fill(process.env.TEST_PASS!);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -17,6 +18,8 @@ test("D01 D02 D03 W01–W03 mobile owner records and undoes a watering", async (
   await modal.getByRole("button", { name: "Save" }).click();
   const card = page.locator("article").filter({ hasText: name });
   await expect(card).toContainText("Overdue");
+  await page.getByLabel("Search my plants").fill(name);
+  await expect(page).toHaveURL(/q=Cactus/);
   await page.getByRole("button", { name: /Overdue/ }).click();
   await card.getByRole("button", { name: "Water " + name }).click();
   await expect(card).toHaveCount(0);
@@ -27,8 +30,33 @@ test("D01 D02 D03 W01–W03 mobile owner records and undoes a watering", async (
   await modal.locator("input[type=date]").fill("2021-02-03");
   await modal.getByRole("button", { name: "Save" }).click();
   await expect(modal.locator("time")).toHaveAttribute("datetime", "2021-02-03");
+  await modal.getByRole("button", { name: "Add missed watering" }).click();
+  await modal.locator("input[type=date]").fill("2021-02-06");
+  await modal.getByRole("button", { name: "Save" }).click();
+  await expect(modal.locator("time")).toHaveCount(2);
+  await modal.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(modal.getByText("Undo the latest watering?")).toBeVisible();
+  await modal.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(modal.locator("time")).toHaveCount(1);
   await page.keyboard.press("Escape");
+  await page.reload();
+  await card.getByRole("link", { name }).click();
+  await page.getByRole("link", { name: "Edit plant" }).click();
+  await page.locator("#careNotes").fill("Water at the base");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Water at the base")).toBeVisible();
+  await page.getByRole("link", { name: "Plant Wiki", exact: true }).click();
+  await page.locator('input[name="q"]').fill(name);
+  await page.locator('input[name="q"]').press("Enter");
+  await expect(page).toHaveURL(/wiki\?q=Cactus/);
+  await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await card.getByRole("button", { name: "Delete", exact: true }).click();
+  await modal.getByRole("button", { name: "Cancel" }).click();
+  await expect(card).toBeVisible();
   await card.getByRole("button", { name: "Delete", exact: true }).click();
   await modal.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(card).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/en$/);
 });

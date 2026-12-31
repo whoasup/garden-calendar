@@ -17,6 +17,14 @@ test("Language fallback, private deep links and no-script marketing", async ({
   await expect(
     guest.getByRole("link", { name: "Вход для владельца" }),
   ).toHaveAttribute("href", "/ru/login");
+  await guest.goto("/en");
+  await expect(guest.locator("html")).toHaveAttribute("lang", "en");
+  await expect(guest.getByRole("heading", { level: 1 })).toContainText(
+    "Water on time",
+  );
+  await expect(
+    guest.getByRole("link", { name: "Owner sign-in" }),
+  ).toHaveAttribute("href", "/en/login");
   expect((await guest.goto("/fr/wiki"))?.status()).toBe(404);
   await ctx.close();
   const de = await browser.newContext({ locale: "de-DE", baseURL });
