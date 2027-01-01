@@ -1037,3 +1037,42 @@ dl > div.row {
     overflow-wrap: anywhere;
   }
 }
+.profile-card {
+  background: var(--tint);
+  border-radius: 16px;
+  padding: 18px;
+  white-space: pre-wrap;
+}
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--accent);
+  color: var(--on);
+  font-weight: 800;
+  width: 48px;
+  height: 48px;
+  border-radius: 50% 50% 50% 20%;
+}
+@media (max-width: 1080px) {
+  .nav:has(.nav-links) {
+    flex-wrap: wrap;
+    padding-block: 14px;
+  }
+  .nav-links {
+    order: 3;
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+  }
+}
+@media (max-width: 460px) {
+  .nav-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nav-links .nav-link {
+    flex-direction: row;
+    padding: 6px;
+  }
+}

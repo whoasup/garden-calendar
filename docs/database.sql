@@ -162,3 +162,5 @@ CREATE TABLE password_resets (
  digest bytea NOT NULL UNIQUE,
  expires_at timestamptz NOT NULL
 );
+ALTER TABLE owner ADD COLUMN profile_settings jsonb NOT NULL DEFAULT
+ '{"displayName":"","bio":"","discoverable":false,"showName":false,"showBio":false,"showJoined":false}'::jsonb;

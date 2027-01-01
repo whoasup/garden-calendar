@@ -21,7 +21,7 @@ export const session = clock.extend({
 });
 export type Session = z.infer<typeof session>;
 export function safeTarget(target?: string) {
-  if (target === "/security") return target;
+  if (target === "/security" || target === "/profile") return target;
   if (target === "/wiki") return target;
   const found = target?.match(/^\/wiki\/([^/]+)(\/edit)?$/);
   return target && found && z.uuid().safeParse(found[1]).success
@@ -179,3 +179,35 @@ export const passwordReset = z.strictObject({
   token: z.hex().length(64),
   password: z.string().min(15).max(128),
 });
+
+export const profileSettings = z.strictObject({
+  displayName: z.string().trim().max(64),
+  bio: z.string().trim().max(320),
+  discoverable: z.boolean(),
+  showName: z.boolean(),
+  showBio: z.boolean(),
+  showJoined: z.boolean(),
+});
+export const profile = z.strictObject({
+  login: username,
+  joined: z.iso.datetime(),
+  settings: profileSettings,
+});
+export const visibleProfile = z.strictObject({
+  login: username,
+  displayName: z.string().optional(),
+  bio: z.string().optional(),
+  joined: z.iso.datetime().optional(),
+});
+export function previewProfile({
+  login,
+  joined,
+  settings: s,
+}: z.infer<typeof profile>) {
+  return visibleProfile.parse({
+    login,
+    ...(s.showName && s.displayName ? { displayName: s.displayName } : {}),
+    ...(s.showBio && s.bio ? { bio: s.bio } : {}),
+    ...(s.showJoined ? { joined } : {}),
+  });
+}

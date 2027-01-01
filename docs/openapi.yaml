@@ -27,6 +27,21 @@ paths:
       responses:
         "200": {description: Password replaced and sessions revoked}
         "403": {description: Expired or invalid proof}
+  /profile:
+    get:
+      operationId: readProfile
+      responses:
+        "200": {description: Own profile and privacy settings}
+    patch:
+      operationId: saveProfile
+      responses:
+        "200": {description: Updated profile and privacy settings}
+  /profile/search:
+    post:
+      operationId: findProfile
+      responses:
+        "200": {description: Only opted-in fields of an active local account}
+        "404": {description: Hidden or unknown account}
   /auth/devices:
     get:
       operationId: listSessions

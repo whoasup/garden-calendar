@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import {
   ShieldCheck,
+  UserRound,
   Sprout,
   Globe2,
   Moon,
@@ -77,7 +78,7 @@ export function Header({
       </a>
       {privatePage && (
         <nav className="nav-links">
-          {(["dashboard", "wiki", "security"] as const).map((k) => (
+          {(["dashboard", "wiki", "profile", "security"] as const).map((k) => (
             <a
               key={k}
               href={"/" + l + "/" + k}
@@ -88,6 +89,8 @@ export function Header({
             >
               {k === "wiki" ? (
                 <BookOpen />
+              ) : k === "profile" ? (
+                <UserRound />
               ) : k === "security" ? (
                 <ShieldCheck />
               ) : (

@@ -8,7 +8,8 @@
     "logout": "Sign out",
     "english": "English",
     "russian": "Русский",
-    "security": "Security"
+    "security": "Security",
+    "profile": "Profile"
   },
   "landing": {
     "title": "Water on time.\nGrow with ease.",
@@ -244,5 +245,27 @@
     "save": "Save password",
     "mismatch": "Passwords do not match.",
     "invalid": "This link is invalid or expired. Ask your administrator for another link."
+  },
+  "profile": {
+    "title": "My profile",
+    "name": "Display name",
+    "bio": "About me",
+    "discoverable": "Allow lookup by username",
+    "showName": "Show name",
+    "showBio": "Show bio",
+    "showJoined": "Show join date",
+    "save": "Save profile",
+    "saved": "Profile saved",
+    "preview": "What others will see",
+    "hidden": "Profile hidden",
+    "hint": "People on this server cannot find you by username.",
+    "joined": "Joined {date}",
+    "search": "Search this server",
+    "exact": "Exact username",
+    "find": "Find",
+    "missing": "Profile not found or hidden",
+    "invalid": "Use 3 to 64 lowercase letters, digits, periods, hyphens or underscores.",
+    "dirty": "Changes take effect when saved.",
+    "about": "About you"
   }
 }

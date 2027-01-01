@@ -9,6 +9,9 @@ import { z } from "zod";
 import { atomic, calendar, config } from "./core";
 import {
   credentials,
+  profile,
+  profileSettings,
+  previewProfile,
   username,
   tokenName,
   signup,
@@ -173,6 +176,42 @@ export function auth(app: Express, db: Pool) {
     bucket.count++;
     return ip;
   }
+  const fields =
+    "login, date_trunc('day', created_at, 'UTC') AS joined, profile_settings AS settings";
+  const ownProfile = (row: {
+    login: string;
+    joined: Date;
+    settings: unknown;
+  }) => profile.parse({ ...row, joined: row.joined.toISOString() });
+  app.get("/api/v1/profile", async (_, res) => {
+    const { rows } = await db.query(
+      "SELECT " + fields + " FROM owner WHERE id=$1 AND state='active'",
+      [res.locals.actor],
+    );
+    if (!rows.length) throw new Failure(401, "UNAUTHORIZED");
+    res.json(ownProfile(rows[0]));
+  });
+  app.patch("/api/v1/profile", async (req, res) => {
+    const settings = profileSettings.parse(req.body);
+    const { rows } = await db.query(
+      "UPDATE owner SET profile_settings=$2 WHERE id=$1 AND state='active' RETURNING " +
+        fields,
+      [res.locals.actor, settings],
+    );
+    if (!rows.length) throw new Failure(401, "UNAUTHORIZED");
+    res.json(ownProfile(rows[0]));
+  });
+  app.post("/api/v1/profile/search", async (req, res) => {
+    const { login } = z.strictObject({ login: username }).parse(req.body);
+    const { rows } = await db.query(
+      "SELECT " +
+        fields +
+        " FROM owner WHERE login=$1 AND state='active' AND profile_settings @> '{\"discoverable\":true}'",
+      [login],
+    );
+    if (!rows.length) throw new Failure(404, "NOT_FOUND");
+    res.json(previewProfile(ownProfile(rows[0])));
+  });
   security(
     app,
     db,

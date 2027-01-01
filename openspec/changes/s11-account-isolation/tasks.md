@@ -38,3 +38,8 @@
 - [x] 6.1 ID09.1 ID14.1 ID14.2 Test enrollment, password checks, code rotation, consumption and concurrent reuse.
 - [x] 6.2 ID09.2 ID14.3 Test session ownership, expiry, individual revocation and global logout.
 - [x] 6.3 Verify localized sign-in and security settings in Chromium with disposable secrets.
+
+## 7. Profile implementation checks
+
+- [x] 7.1 ID11.1 Verify hidden defaults, same-server exact lookup, field projection, preview and withdrawal.
+- [ ] 7.2 ID11.1 Complete private email, activity and invitation preferences alongside the dependent services.

@@ -181,3 +181,13 @@ The operator issues a 30-minute link in a trusted terminal. Store the TOTP key s
 ID10.1 failed at fragment removal before the reset form existed. On the production build tests/e2e/reset.spec.ts now verifies removal, password replacement and sign-in. The full Chromium project passed 16/16. The strict spec check passed 15 items. Lint, typecheck, build, 214 message keys per locale and 17 unit tests passed. The integration suite passed 11 tests and the subsequent security-only run passed all four including a new enrollment-expiry case.
 
 The isolated bootstrap run passed ID01.1 and ID02.1 after replaying migrations through 016. Reviewed desktop and mobile screenshots with disposable credentials.
+
+### S11 third increment — private profiles (review pending)
+
+ID11.1 tests/integration/security.test.ts initially failed at GET /profile. Two disposable accounts now demonstrate hidden defaults, explicit discovery, strict field projection, no arbitrary account update, exact lookup and withdrawal. A second failing assertion exposed the full creation time when sharing the join date. PostgreSQL now truncates the timestamp to midnight UTC and all five security tests passed on rerun.
+
+The full integration run passed 13 tests. The production build, lint, typecheck, 17 unit tests, 235 keys per language and all 15 strict OpenSpec checks passed. The API was recompiled after the UTC change. The original Chromium test timed out waiting for the Profile link.
+
+Private email, invitations, activity controls and ID11.2 preferences remain open. Lookup is authenticated, exact and confined to this instance. Existing profiles start hidden.
+
+Chromium passed 17/17 including profile preview, persistence, lookup and a 360px overflow check. Firefox and WebKit remain unverified.

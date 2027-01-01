@@ -41,3 +41,9 @@ The localized login page reads GET /api/v1/admission. Before initialization the 
 The private /{locale}/security page lists devices and manages TOTP. The signed-out redirect targets login with a validated return path. POST /api/v1/auth/login accepts optional remember and code fields. A correct password with an enrolled account and no code returns FACTOR_REQUIRED without creating a session.
 
 Operator-issued recovery links use /{locale}/reset#TOKEN. The reset form clears the fragment on load and sends the token only in a POST body to /api/v1/auth/reset. Expired links fail without account disclosure. A successful password reset revokes sessions and preserves enrolled TOTP.
+
+### Private profiles
+
+The authenticated /{locale}/profile route reads GET /api/v1/profile without caching. PATCH /api/v1/profile replaces the current user's display name, bio, discovery flag and field visibility flags. The server derives account identity from the session. The preview shows unsaved choices, while lookup uses saved settings.
+
+POST /api/v1/profile/search accepts an exact local login in a JSON body. Only active accounts that explicitly enable lookup are eligible. Missing, hidden and inactive accounts return the same 404. A match includes the login and only opted-in fields. Email, internal IDs, roles, gardens and activity are excluded. Joined dates use the UTC calendar date.

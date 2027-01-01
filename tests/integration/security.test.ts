@@ -195,3 +195,53 @@ test("ID14 pending enrollment is encrypted, session-bound and time-limited", asy
     await f.close();
   }
 }, 20000);
+
+test("ID11.1 private by default, exact local search and field-level preview", async () => {
+  const f = await fixture();
+  try {
+    const a = await f.cookie();
+    await f.api
+      .post("/api/v1/admin/create")
+      .set({ ...f.headers, Cookie: a })
+      .send({ login: "bob", password: f.password })
+      .expect(200);
+    const b = await f.cookie("bob");
+    const route = "/api/v1/profile";
+    const read = (Cookie: string) => f.api.get(route).set({ Cookie });
+    const find = (login = "alice") =>
+      f.api
+        .post(route + "/search")
+        .set({ ...f.headers, Cookie: b })
+        .send({ login });
+    const save = (data: object) =>
+      f.api
+        .patch(route)
+        .set({ ...f.headers, Cookie: a })
+        .send(data);
+    const { body } = await read(a).expect(200);
+    expect(body.settings.discoverable).toBe(false);
+    await find().expect(404);
+    const settings = {
+      ...body.settings,
+      displayName: "Alice",
+      bio: "Private",
+      discoverable: true,
+      showName: true,
+      showBio: false,
+    };
+    await save({ ...settings, login: "bob" }).expect(400);
+    await save(settings).expect(200);
+    expect((await find()).body).toEqual({
+      login: "alice",
+      displayName: "Alice",
+    });
+    expect((await read(b)).body.settings.discoverable).toBe(false);
+    await find("ali").expect(404);
+    await save({ ...settings, showJoined: true }).expect(200);
+    expect((await find()).body.joined).toMatch(/T00:00:00\.000Z$/);
+    await save({ ...settings, discoverable: false }).expect(200);
+    await find().expect(404);
+  } finally {
+    await f.close();
+  }
+}, 20000);
