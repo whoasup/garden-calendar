@@ -1,15 +1,26 @@
+import { sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { readFileSync } from "node:fs";
 import { Pool, types, type PoolClient } from "pg";
 import { z } from "zod";
 export const zone = "Europe/Moscow";
-export function calendar(now = new Date()) {
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: zone }).format(
-    now,
-  );
-  const nextMidnight = new Date(
-    Date.parse(today + "T00:00:00+03:00") + 86400000,
-  ).toISOString();
-  return { today, serverNow: now.toISOString(), nextMidnight, timeZone: zone };
+export function calendar(now = new Date(), timeZone = zone) {
+  const format = new Intl.DateTimeFormat("sv-SE", { timeZone });
+  const today = format.format(now);
+  // Find the first second of the next local date, including short or long DST days.
+  let lo = Math.floor(now.getTime() / 1000),
+    hi = lo + 48 * 3600;
+  while (hi - lo > 1) {
+    const mid = Math.floor((hi + lo) / 2);
+    if (format.format(mid * 1000) === today) lo = mid;
+    else hi = mid;
+  }
+  return {
+    today,
+    serverNow: now.toISOString(),
+    nextMidnight: new Date(hi * 1000).toISOString(),
+    timeZone,
+  };
 }
 export function config(migrate = false) {
   const key =
@@ -61,4 +72,17 @@ export async function atomic<T>(db: Pool, run: (c: PoolClient) => Promise<T>) {
   } finally {
     c.release();
   }
+}
+
+export function scoped<T>(
+  db: Pool,
+  actor: string,
+  run: (c: PoolClient) => Promise<T>,
+) {
+  return atomic(db, async (c) => {
+    await drizzle(c).execute(
+      sql`SELECT set_config('garden.actor',${actor},true)`,
+    );
+    return run(c);
+  });
 }

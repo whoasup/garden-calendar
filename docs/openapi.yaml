@@ -1,14 +1,177 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: Plant Tracker
   version: 1.1.0
-  description: Single-owner API. Browser writes require the exact application Origin and X-Plant-Request. Use stable
-    codes for translation. All event dates use Europe/Moscow.
+  description: Private garden API. Browser writes require the exact application Origin and X-Plant-Request. Use stable
+    codes for translation. Event dates use the garden time zone.
 servers:
 - url: /api/v1
 security:
 - ownerSession: []
 paths:
+  /admin/create:
+    post:
+      operationId: createAccount
+      summary: Create an active local account as a server administrator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [login, password]
+              properties:
+                login: {type: string, pattern: "^[a-z0-9._-]{3,64}$"}
+                password: {type: string, minLength: 15, maxLength: 128, writeOnly: true}
+      responses:
+        "200": {description: Account created}
+        "403": {description: Server administrator required}
+        "409": {description: Username unavailable}
+  /admin/accounts:
+    post:
+      operationId: decideAccount
+      summary: Administrator approval, rejection, blocking or reinstatement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [login, action]
+              properties:
+                login: {type: string, pattern: "^[a-z0-9._-]{3,64}$"}
+                action: {enum: [approve, reject, block, unblock]}
+      responses:
+        "200": {description: Account state changed}
+        "403": {description: Server administrator required}
+        "409": {description: Transition refused}
+  /admission:
+    get:
+      operationId: admission
+      security: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - mode
+                properties:
+                  mode:
+                    enum:
+                    - invite
+                    - admin
+                    - open
+                    - approval
+                    - setup
+        default:
+          description: Invalid input, unavailable or denied
+  /setup:
+    post:
+      operationId: setup
+      security: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    enum:
+                    - created
+        default:
+          description: Invalid input, unavailable or denied
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                login:
+                  type: string
+                  pattern: ^[a-z0-9._-]{3,64}$
+                password:
+                  type: string
+                  minLength: 15
+                  maxLength: 128
+                token:
+                  type: string
+                  pattern: ^[0-9a-fA-F]{64}$
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                locale:
+                  enum:
+                  - en
+                  - ru
+                timeZone:
+                  type: string
+                mode:
+                  enum:
+                  - invite
+                  - admin
+                  - open
+                  - approval
+              required:
+              - login
+              - password
+              - token
+              - name
+              - locale
+              - timeZone
+              - mode
+  /register:
+    post:
+      operationId: register
+      security: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    enum:
+                    - created
+                    - pending
+        default:
+          description: Invalid input, unavailable or denied
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                login:
+                  type: string
+                  pattern: ^[a-z0-9._-]{3,64}$
+                password:
+                  type: string
+                  minLength: 15
+                  maxLength: 128
+                token:
+                  type: string
+                  pattern: ^[0-9a-fA-F]{64}$
+              required:
+              - login
+              - password
   /health/live:
     get:
       operationId: live
@@ -845,8 +1008,7 @@ components:
           format: date-time
         timeZone:
           type: string
-          enum:
-          - Europe/Moscow
+          description: Garden IANA time zone
       required:
       - login
       - expiresAt
@@ -914,9 +1076,9 @@ components:
           type: string
           format: uuid
         speciesKey:
-          type: string
+          type: [string, "null"]
           pattern: ^[a-z0-9-]{1,80}$
-          nullable: true
+
         name:
           type: string
           minLength: 1
@@ -1015,8 +1177,7 @@ components:
           format: date-time
         timeZone:
           type: string
-          enum:
-          - Europe/Moscow
+          description: Garden IANA time zone
       required:
       - items
       - counts
@@ -1057,9 +1218,9 @@ components:
           pattern: ^\d{4}-\d{2}-\d{2}$
           description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
         speciesKey:
-          type: string
+          type: [string, "null"]
           pattern: ^[a-z0-9-]{1,80}$
-          nullable: true
+
       required:
       - name
       - description
@@ -1185,9 +1346,9 @@ components:
           type: string
           format: uuid
         speciesKey:
-          type: string
+          type: [string, "null"]
           pattern: ^[a-z0-9-]{1,80}$
-          nullable: true
+
         name:
           type: string
           minLength: 1

@@ -1,15 +1,27 @@
 import { seed } from "./catalog";
-import { provision } from "./auth";
+import { issueToken, provision } from "./auth";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { pool, atomic } from "./core";
 const command = process.argv[2];
 const db = pool(command === "migrate");
 async function run() {
+  if (command === "setup-token" || command === "invite") {
+    console.log(await issueToken(db, command === "setup-token"));
+    return;
+  }
   if (command === "seed") return seed(db);
   if (command === "migrate")
     return atomic(db, async (c) => {
       await c.query("SELECT pg_advisory_xact_lock(124321)");
+      if (
+        (
+          await c.query(
+            "SELECT to_regclass('owner') IS NOT NULL AND to_regclass('instance') IS NULL AS legacy",
+          )
+        ).rows[0].legacy
+      )
+        throw Error("Fresh installation required");
       await c.query(
         "CREATE TABLE IF NOT EXISTS schema_versions(file text primary key, applied_at timestamptz default now())",
       );

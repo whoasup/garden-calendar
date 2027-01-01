@@ -56,7 +56,12 @@ export async function Entry({
             </div>
           </div>
           {editing ? (
-            <Editor wiki item={p} today={session.today} />
+            <Editor
+              zone={session.timeZone}
+              wiki
+              item={p}
+              today={session.today}
+            />
           ) : (
             <>
               <Status p={p} />

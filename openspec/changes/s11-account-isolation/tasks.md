@@ -5,9 +5,9 @@
 
 ## 2. Isolation before account admission
 
-- [ ] 2.1 ID05.1 Test Drizzle rollback, locks and pool reuse with runtime roles. Implement PostgreSQL 17 migrations, membership policies and transaction-scoped identity.
-- [ ] 2.2 ID01.1, ID01.2 Implement clean Compose setup, server defaults, token consumption and concurrent bootstrap protection.
-- [ ] 2.3 ID03.1 Verify API and SSR isolation with two accounts and a nonmember administrator across reads, writes, search, totals and Wiki.
+- [x] 2.1 ID05.1 Test Drizzle rollback, locks and pool reuse with runtime roles. Implement PostgreSQL 17 migrations, membership policies and transaction-scoped identity.
+- [x] 2.2 ID01.1, ID01.2 Implement clean Compose setup, server defaults, token consumption and concurrent bootstrap protection.
+- [x] 2.3 ID03.1 Verify API and SSR isolation with two accounts and a nonmember administrator across reads, writes, search, totals and Wiki.
 - [ ] 2.4 ID06.1, ID06.2, ID06.3, ID06.4 Implement JobQueue contracts, test adapter, pg-boss schema permissions, outbox relay and retry limits. Test worker restart and adapter-only imports.
 
 ## 3. Account access

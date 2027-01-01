@@ -30,7 +30,7 @@
     "expired": "Your session expired. Sign in again.",
     "limited": "Try again in {seconds} s.",
     "unconfirmed": "Sign-out was not confirmed. Try again.",
-    "heading": "Owner sign-in",
+    "heading": "Sign in",
     "submit": "Sign in"
   },
   "common": {
@@ -175,5 +175,24 @@
     "label": "My garden",
     "log": "Watering",
     "records": "Entries"
+  },
+  "entry": {
+    "setup": "Set up Garden Calendar",
+    "signup": "Create account",
+    "back": "Back to sign in",
+    "inviteToken": "Invitation token",
+    "setupToken": "Setup token",
+    "name": "Server name",
+    "zone": "Garden time zone",
+    "locale": "Default language",
+    "policy": "Registration",
+    "invite": "Invitation only",
+    "admin": "Administrators only",
+    "open": "Open",
+    "approval": "Administrator approval",
+    "pending": "Request submitted. Wait for administrator approval.",
+    "created": "Account created. Sign in to continue.",
+    "invalid": "Check your details and token.",
+    "hint": "Use 3–64 lowercase Latin letters, digits, dots, underscores or hyphens for your username and at least 15 characters for your password."
   }
 }

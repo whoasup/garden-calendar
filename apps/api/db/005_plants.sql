@@ -1,6 +1,6 @@
 CREATE TABLE plants (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  owner_id smallint NOT NULL DEFAULT 1 REFERENCES owner(id),
+  garden_id uuid NOT NULL REFERENCES gardens(id),
   species_key text REFERENCES species(key) ON DELETE SET NULL,
   name text NOT NULL CHECK (char_length(btrim(name)) BETWEEN 1 AND 80 AND name = btrim(name)),
   description text NOT NULL DEFAULT '' CHECK (char_length(description) <= 2000),

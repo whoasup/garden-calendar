@@ -33,3 +33,7 @@ The base URL is a single HTTPS origin. Replace {locale} with en or ru and {id} w
 ## Route acceptance example
 
 Open a Russian Wiki link as a guest. Verify the first protected response redirects without an article. Complete login in English. Inspect the English article and editor with JavaScript disabled. Re-enable JavaScript and change the period from seven to five. The entry and dashboard show the new deadline. Sign out and reload the same URL with a fresh guest context. Inspect HTML, RSC responses, cache headers and browser Back behavior.
+
+## s11 account entry
+
+The localized login page reads GET /api/v1/admission. Before initialization the operator submits POST /api/v1/setup with the CLI token. After initialization the page offers POST /api/v1/register according to policy. Account creation always requires a separate login. Account-specific responses use private no-store caching.

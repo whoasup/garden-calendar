@@ -20,11 +20,11 @@ const app = await application(db),
 const prefix = randomUUID();
 try {
   await c.query(
-    "INSERT INTO sessions(token_hash,owner_id,expires_at) VALUES($1,1,now()+interval '1 hour')",
+    "INSERT INTO sessions(token_hash,owner_id,expires_at) SELECT $1,id,now()+interval '1 hour' FROM owner WHERE login='owner'",
     [key],
   );
   await c.query(
-    `WITH inserted AS (INSERT INTO plants(name,interval_days) SELECT $1::text || '-' || n,7 FROM generate_series(1,500) n RETURNING id)
+    `WITH inserted AS (INSERT INTO plants(garden_id,name,interval_days) SELECT (SELECT garden_id FROM memberships m JOIN owner o ON o.id=m.account_id WHERE login='owner'), $1::text || '-' || n,7 FROM generate_series(1,500) n RETURNING id)
  INSERT INTO waterings(plant_id,watered_on) SELECT id,current_date-n FROM inserted CROSS JOIN generate_series(1,20) n`,
     [prefix],
   );

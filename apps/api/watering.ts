@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import type { Pool } from "pg";
 import { z } from "zod";
-import { atomic, calendar } from "./core";
+import { scoped, calendar } from "./core";
 import { Failure } from "./auth";
 import { current, expected, lock, summary } from "./plants";
 import { logInput, correction, plant } from "../../packages/contracts";
@@ -10,9 +10,11 @@ export function watering(app: Express, db: Pool, now = () => new Date()) {
   const route = "/api/v1/plants/:id/waterings";
   app.get(route, async (req, res) => {
     const id = z.uuid().parse(req.params.id);
-    const data = await db.query(
-      `SELECT p.version,w.id,w.watered_on AS "wateredOn",w.created_at AS "createdAt" FROM plants p JOIN waterings w ON p.id=w.plant_id WHERE p.id=$1 AND p.owner_id=1 ORDER BY w.watered_on DESC`,
-      [id],
+    const data = await scoped(db, res.locals.actor, (c) =>
+      c.query(
+        `SELECT p.version,w.id,w.watered_on AS "wateredOn",w.created_at AS "createdAt" FROM plants p JOIN waterings w ON p.id=w.plant_id WHERE p.id=$1 AND p.garden_id IN (SELECT garden_id FROM memberships WHERE account_id=actor_id()) ORDER BY w.watered_on DESC`,
+        [id],
+      ),
     );
     if (!data.rowCount) throw new Failure(404, "NOT_FOUND");
     res.json({
@@ -30,9 +32,9 @@ export function watering(app: Express, db: Pool, now = () => new Date()) {
       async (req, res) => {
         const id = z.uuid().parse(req.params.id),
           want = expected(req);
-        const answer = await atomic(db, async (c) => {
+        const answer = await scoped(db, res.locals.actor, async (c) => {
           const version = await lock(c, id),
-            day = calendar(now()).today;
+            day = calendar(now(), res.locals.zone).today;
           const get = async () =>
             plant.strip().parse(await summary(c, id, day));
           const [last, previous] = (

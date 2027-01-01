@@ -11,7 +11,7 @@ export const clock = z.object({
   today: z.iso.date(),
   nextMidnight: z.iso.datetime(),
   serverNow: z.iso.datetime(),
-  timeZone: z.literal("Europe/Moscow"),
+  timeZone: z.string().min(1),
 });
 export const session = clock.extend({
   login: username,
@@ -115,3 +115,32 @@ export const logResult = z.strictObject({
   event: wateringEvent,
   created: z.boolean(),
 });
+
+export const registration = z.enum(["invite", "admin", "open", "approval"]);
+export const signup = z.strictObject({
+  login: username,
+  password: z.string().min(15).max(128),
+  token: z.hex().length(64).optional(),
+});
+export const setup = signup.extend({
+  token: z.hex().length(64),
+  name: z.string().trim().min(1).max(80),
+  locale: z.enum(["en", "ru"]),
+  timeZone: z
+    .string()
+    .refine(
+      (v) => Intl.supportedValuesOf("timeZone").includes(v) || v === "UTC",
+    ),
+  mode: registration,
+});
+export const admission = z.strictObject({
+  mode: registration.or(z.literal("setup")),
+});
+export const accountResult = z.strictObject({
+  status: z.enum(["created", "pending"]),
+});
+export const accountDecision = z.strictObject({
+  login: username,
+  action: z.enum(["approve", "reject", "block", "unblock"]),
+});
+export const adminCreate = signup.omit({ token: true });

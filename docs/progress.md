@@ -150,3 +150,20 @@ The following checks supplement the suites. Source inspection confirms the inten
 | K01.3, K03.3, K03.5, K04.3 | The Wiki checks empty results separately from a failed read. The shared editor validates notes, prompts on discard and returns to the article. Deletion and detail reads share one plant ID. | Exercise device Back during a dirty draft and verify behavior after another session deletes the plant. |
 | K02.5 | The server fetch uses no-store and throws on service failure. The localized error boundary exposes retry. The container drill checks API readiness with the database offline. | Induce an error only on the internal Wiki fetch and confirm the recovery view in both languages. |
 | Q02.2–Q02.4 | Benchmarks, catalogs, browser journeys, axe and hydration checks cover the release paths. | Repeat on the reference machine with assistive technology and the full manual locale matrix. |
+
+## s11 · Private accounts · first implementation increment
+
+The branch starts at planning commit 3d9be91. Only fresh databases are supported. All checks below use isolated local fixtures. Release acceptance remains open.
+
+| Scenarios | Executable evidence | Observed scope |
+|---|---|---|
+| ID01.1, ID01.2, ID02.1 | tests/integration/identity.test.ts and tests/bootstrap.mjs | Admission lookup failed before implementation. Concurrent setup and invite redemption each yielded one success. CLI tokens, localized entry, two distinct gardens and login exercised in Chromium. |
+| ID03.1, ID05.1 | tests/integration/identity.test.ts | Plant detail, journal, list count and delete denied to a nonmember administrator. A separate PostgreSQL 17 check with garden_migrate and garden_app showed one visible row as the member, zero without identity and zero updates and deletes as a nonmember. |
+| ID04.1, ID07.1 | tests/integration/identity.test.ts | Admin routes initially returned 404. Tests now cover unauthorized requests, creation, approval, session revocation, blocked login and all four policy branches. Policy changes use fixtures. |
+| ID06.1, ID06.3, ID06.4 | tests/integration/queue.test.ts | First test collection failed on missing queue modules. Rollback, retained intent after a failed enqueue, stable identifiers and scheduled time passed with a test adapter and pg-boss. No production worker or export handler yet. |
+| ID11.2 partial | tests/unit/clock.test.ts | Berlin spring transition initially returned 21:00 UTC instead of 22:00 UTC. Spring, fall and New York calendar cases pass. Personal preferences remain pending. |
+| QA11.1–QA11.6 partial | pnpm spec:check, lint, typecheck, test, test:integration, i18n:check, build and Chromium | 15 OpenSpec items, 17 unit tests, 8 integration tests and 168 keys per language passed. Existing 500-plant benchmark p95 measured 101.1 ms list and 79.3 ms search. This fixture does not establish the reference load targets. |
+
+Remaining work includes ID06.2, ID07.2–ID07.3, ID08–ID13 and all release gates. Complete invitation and administration UI, account limits, provider integration, factor enrollment, device controls, recovery, profile settings, audit, diagnostics and lifecycle workers. Firefox and WebKit installation returned HTTP 403 from Playwright distribution hosts. CI, the independent accessibility audit, restore drill and reference workload have no acceptance results for s11 yet.
+
+The full Chromium project passed 14 of 14 tests on the rebuilt application, including the registration switch that previously timed out. The separate bootstrap run replayed migrations, restarted the API after setup, checked that setup stayed closed with one administrator and garden, then created the second account by invitation. Its private Wiki HTML included a unique plant name only for the member. The final identity test also verified expired invitation rejection, rollback of locked writes, cleared identity on a one-connection pool and denied writes under a restricted role.

@@ -17,5 +17,6 @@ export default defineConfig({
       },
     },
     { name: "webkit", use: { browserName: "webkit" } },
+    { name: "firefox", use: { browserName: "firefox" } },
   ],
 });

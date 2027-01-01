@@ -26,7 +26,7 @@ import { api, reason } from "@/lib/client";
 import { Botanical } from "./botanical";
 import { Status } from "./status";
 type Dialog = { kind: "add" } | { kind: "edit" | "delete"; item: Plant };
-export function Collection({ today }: { today: string }) {
+export function Collection({ today, zone }: { today: string; zone: string }) {
   const t = useTranslations(),
     l = useLocale(),
     params = useSearchParams();
@@ -124,7 +124,8 @@ export function Collection({ today }: { today: string }) {
         <div>
           <h1 className="serif">{t("garden.label")}</h1>
           <p className="dateline">
-            {formatDay(data?.today || today, l)} · {t("common.moscow")}
+            {formatDay(data?.today || today, l)} ·{" "}
+            {zone === "Europe/Moscow" ? t("common.moscow") : zone}
           </p>
         </div>
         <Button onClick={() => open({ kind: "add" })}>
@@ -186,7 +187,7 @@ export function Collection({ today }: { today: string }) {
           <Botanical small />
           <h2>
             {t(
-              q && status==="all"
+              q && status === "all"
                 ? "plants.noResults"
                 : isFiltered
                   ? "filter.empty"
@@ -321,6 +322,7 @@ export function Collection({ today }: { today: string }) {
             </div>
           ) : (
             <Editor
+              zone={zone}
               initial={q}
               item={dialog.kind === "edit" ? dialog.item : undefined}
               today={data?.today || today}
