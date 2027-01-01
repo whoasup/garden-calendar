@@ -1,4 +1,6 @@
 "use client";
+import { PreferencesPanel, usePreferences } from "./preferences";
+import { calendarLabel } from "@contracts";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Eye, EyeOff, Search, UserRound } from "lucide-react";
@@ -9,6 +11,7 @@ import { Button } from "./ui/button";
 
 type CardData = z.infer<typeof visibleProfile>;
 function Card({ data }: { data: CardData }) {
+  const prefs = usePreferences().data;
   const t = useTranslations(),
     locale = useLocale();
   return (
@@ -26,10 +29,12 @@ function Card({ data }: { data: CardData }) {
       {data.joined && (
         <small>
           {t("profile.joined", {
-            date: new Intl.DateTimeFormat(locale, {
-              dateStyle: "long",
-              timeZone: "UTC",
-            }).format(new Date(data.joined)),
+            date:
+              calendarLabel(data.joined, prefs?.dateFormat) ??
+              new Intl.DateTimeFormat(locale, {
+                dateStyle: "long",
+                timeZone: "UTC",
+              }).format(new Date(data.joined)),
           })}
         </small>
       )}
@@ -192,6 +197,7 @@ export function Profile({ initial }: { initial: z.infer<typeof profile> }) {
           <Lookup key={JSON.stringify(saved)} />
         </div>
       </div>
+      <PreferencesPanel />
     </main>
   );
 }

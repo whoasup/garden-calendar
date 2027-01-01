@@ -211,3 +211,21 @@ export function previewProfile({
     ...(s.showJoined ? { joined } : {}),
   });
 }
+
+export const preferences = z
+  .strictObject({
+    locale: setup.shape.locale,
+    theme: z.enum(["latte", "mocha", "system"]),
+    timeZone: setup.shape.timeZone,
+    dateFormat: z.enum(["local", "iso", "dmy", "mdy"]),
+    hourCycle: z.enum(["h12", "h23"]),
+    weekStart: z.enum(["mon", "sun", "sat"]),
+  })
+  .partial();
+export type Preferences = z.infer<typeof preferences>;
+export function calendarLabel(iso: string, format: Preferences["dateFormat"]) {
+  const [year, month, day] = iso.slice(0, 10).split("-");
+  if (format === "iso") return iso.slice(0, 10);
+  if (format === "dmy") return [day, month, year].join(".");
+  if (format === "mdy") return [month, day, year].join("/");
+}

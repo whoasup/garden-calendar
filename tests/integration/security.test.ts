@@ -245,3 +245,45 @@ test("ID11.1 private by default, exact local search and field-level preview", as
     await f.close();
   }
 }, 20000);
+
+test("ID11.2 two sessions share preferences without moving garden midnight", async () => {
+  const f = await fixture();
+  try {
+    const a = await f.cookie(),
+      b = await f.cookie();
+    const path = "/api/v1/preferences";
+    const get = (Cookie: string, url = path) => f.api.get(url).set({ Cookie });
+    const patch = (data: object) =>
+      f.api
+        .patch(path)
+        .set({ ...f.headers, Cookie: a })
+        .send(data);
+    const before = (await get(b, "/api/v1/auth/session")).body;
+    const values = {
+      locale: "ru",
+      theme: "mocha",
+      timeZone: "Pacific/Honolulu",
+      dateFormat: "iso",
+      hourCycle: "h12",
+      weekStart: "sun",
+    };
+    await patch(values).expect(200);
+    expect((await get(b)).body).toEqual(values);
+    await f.api
+      .post("/api/v1/admin/create")
+      .set({ ...f.headers, Cookie: a })
+      .send({ login: "bob", password: f.password })
+      .expect(200);
+    const outsider = await f.cookie("bob");
+    expect((await get(outsider)).body).toEqual({});
+    await patch({ login: "bob", theme: "system" }).expect(400);
+    await patch({ timeZone: "Mars/Test" }).expect(400);
+    await patch({ theme: "system" }).expect(200);
+    expect((await get(b)).body).toEqual({ ...values, theme: "system" });
+    const after = (await get(b, "/api/v1/auth/session")).body;
+    expect(after.timeZone).toBe(before.timeZone);
+    expect(after.today).toBe(before.today);
+  } finally {
+    await f.close();
+  }
+});

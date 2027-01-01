@@ -1,13 +1,10 @@
+import { newMember } from "./member";
 import { test, expect } from "@playwright/test";
 test("D01 D02 midnight refresh, retry, empty filter and query preservation", async ({
   page,
-  context,
+  baseURL,
 }) => {
-  const h = { Origin: process.env.APP_ORIGIN!, "X-Plant-Request": "1" };
-  await context.request.post("/api/v1/auth/login", {
-    headers: h,
-    data: { login: "owner", password: process.env.TEST_PASS },
-  });
+  await newMember(page, baseURL!);
   const fixture = {
     id: "1689462c-f6b0-4a1c-9192-d5bafa6b7aa6",
     name: "Midnight",

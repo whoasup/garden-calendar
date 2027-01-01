@@ -27,6 +27,15 @@ paths:
       responses:
         "200": {description: Password replaced and sessions revoked}
         "403": {description: Expired or invalid proof}
+  /preferences:
+    get:
+      operationId: getPreferences
+      responses:
+        "200": {description: Saved account preferences}
+    patch:
+      operationId: updatePreferences
+      responses:
+        "200": {description: Preferences after merging submitted fields}
   /profile:
     get:
       operationId: readProfile

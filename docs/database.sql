@@ -164,3 +164,4 @@ CREATE TABLE password_resets (
 );
 ALTER TABLE owner ADD COLUMN profile_settings jsonb NOT NULL DEFAULT
  '{"displayName":"","bio":"","discoverable":false,"showName":false,"showBio":false,"showJoined":false}'::jsonb;
+ALTER TABLE owner ADD COLUMN preferences jsonb NOT NULL DEFAULT '{}'::jsonb;

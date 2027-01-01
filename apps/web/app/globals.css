@@ -1076,3 +1076,13 @@ dl > div.row {
     padding: 6px;
   }
 }
+.prefs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 18px;
+}
+.prefs-grid label,
+.prefs-grid select {
+  min-width: 0;
+  width: 100%;
+}

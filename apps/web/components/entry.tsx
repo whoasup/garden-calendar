@@ -7,7 +7,7 @@ import { Status } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Pencil, History, NotebookPen } from "lucide-react";
 import { check, read } from "@/lib/server";
-import { detail, directory } from "@contracts";
+import { detail, directory, preferences, calendarLabel } from "@contracts";
 import { translator } from "@/lib/locale";
 export type EntryRoute = { params: Promise<{ locale: string; id: string }> };
 export async function Entry({
@@ -26,7 +26,9 @@ export async function Entry({
         (s) => s.key === p.speciesKey,
       )
     : undefined;
+  const prefs = await read("/preferences", preferences);
   const day = (s: string) =>
+    calendarLabel(s, prefs?.dateFormat) ??
     new Intl.DateTimeFormat(l === "ru" ? "ru-RU" : "en-US", {
       dateStyle: "long",
       timeZone: "UTC",

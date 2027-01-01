@@ -1,4 +1,6 @@
 "use client";
+import { usePreferences } from "./preferences";
+import { calendarLabel } from "@contracts";
 import { useState, useEffect, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
@@ -20,7 +22,7 @@ import { z } from "zod";
 import { statuses, type Filter, type Plant, list, detail } from "@contracts";
 import { Button } from "./ui/button";
 import { Modal, Avatar, useDebounce } from "./picker";
-import { Editor, formatDay } from "./editor";
+import { Editor, formatDay as fallback } from "./editor";
 import { Quick, Toast, Journal, type Notice } from "./journal";
 import { api, reason } from "@/lib/client";
 import { Botanical } from "./botanical";
@@ -30,6 +32,9 @@ export function Collection({ today, zone }: { today: string; zone: string }) {
   const t = useTranslations(),
     l = useLocale(),
     params = useSearchParams();
+  const prefs = usePreferences().data;
+  const displayDay = (s: string, l: string) =>
+    calendarLabel(s, prefs?.dateFormat) ?? fallback(s, l);
   const [text, search] = useState((params.get("q") || "").slice(0, 80)),
     q = useDebounce(text);
   const [status, setStatus] = useState<Filter>(
@@ -124,7 +129,7 @@ export function Collection({ today, zone }: { today: string; zone: string }) {
         <div>
           <h1 className="serif">{t("garden.label")}</h1>
           <p className="dateline">
-            {formatDay(data?.today || today, l)} ·{" "}
+            {displayDay(data?.today || today, l)} ·{" "}
             {zone === "Europe/Moscow" ? t("common.moscow") : zone}
           </p>
         </div>
@@ -271,7 +276,7 @@ export function Collection({ today, zone }: { today: string; zone: string }) {
                   ].map(([label, d]) => (
                     <div key={label} className="row spread wrap">
                       <dt>{label}</dt>
-                      <dd>{formatDay(d, l)}</dd>
+                      <dd>{displayDay(d, l)}</dd>
                     </div>
                   ))}
                 </dl>

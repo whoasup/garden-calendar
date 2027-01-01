@@ -43,3 +43,7 @@
 
 - [x] 7.1 ID11.1 Verify hidden defaults, same-server exact lookup, field projection, preview and withdrawal.
 - [ ] 7.2 ID11.1 Complete private email, activity and invitation preferences alongside the dependent services.
+
+## 8. Personal preference checks
+
+- [x] 8.1 ID11.2 Verify six preferences in two independent browser sessions, account-scoped updates and garden-local dates across midnight.

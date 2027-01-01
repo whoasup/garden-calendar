@@ -47,3 +47,9 @@ Operator-issued recovery links use /{locale}/reset#TOKEN. The reset form clears 
 The authenticated /{locale}/profile route reads GET /api/v1/profile without caching. PATCH /api/v1/profile replaces the current user's display name, bio, discovery flag and field visibility flags. The server derives account identity from the session. The preview shows unsaved choices, while lookup uses saved settings.
 
 POST /api/v1/profile/search accepts an exact local login in a JSON body. Only active accounts that explicitly enable lookup are eligible. Missing, hidden and inactive accounts return the same 404. A match includes the login and only opted-in fields. Email, internal IDs, roles, gardens and activity are excluded. Joined dates use the UTC calendar date.
+
+### Account preferences
+
+Authenticated GET /api/v1/preferences returns only saved choices for the current account. PATCH merges supplied fields in PostgreSQL. No account ID is accepted. Locale, theme, time zone, first weekday, calendar format and hour cycle are edited on /{locale}/profile. The signed-in header also persists language and theme changes. With no saved settings the browser and route supply defaults.
+
+The active tab checks for updates on focus, on becoming visible and every minute. Language navigation is suppressed during marked edits and factor setup. System theme follows the device. The first weekday is stored for calendar views. Native browser date pickers retain their own regional settings. Session timestamps are instants in the personal zone. Plant dates and garden midnight retain the garden zone.

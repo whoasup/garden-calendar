@@ -191,3 +191,13 @@ The full integration run passed 13 tests. The production build, lint, typecheck,
 Private email, invitations, activity controls and ID11.2 preferences remain open. Lookup is authenticated, exact and confined to this instance. Existing profiles start hidden.
 
 Chromium passed 17/17 including profile preview, persistence, lookup and a 360px overflow check. Firefox and WebKit remain unverified.
+
+### S11 fourth increment — device preferences (review pending)
+
+ID11.2 initially returned 404 on PATCH /preferences and Chromium timed out waiting for the locale selector. The integration test now exercises two active sessions, invalid zone rejection, partial updates and unchanged garden dates. A second run verified account isolation and rejected a submitted login. The clock test uses 22:05 UTC when Honolulu and Moscow have different dates. Date formatting retains the Moscow garden day.
+
+Production build, lint, typecheck, message checks, 18 unit and 14 integration tests passed. Native browser date controls use local browser conventions. First weekday is persisted for future calendar views. Activity, email and invitation privacy remain open under 7.2.
+
+The first full Chromium run exposed a shared fixture dependency. The calendar test saved Russian for the common owner and unrelated cases expected English. The calendar test now uses a disposable invited account, and the test harness clears owner preferences in garden_test before each run. Chromium confirmed persistence of all six options across independent authenticated contexts on focus. Captured desktop and mobile review media using separate disposable sessions.
+
+Chromium passed 17 of 18 in the full rerun. The Wiki scenario switched to Russian and then assumed a typed English URL reset the saved account language. Updated the test to switch back via the header. Its isolated rerun passed, including the server-rendered routes without JavaScript. Firefox and WebKit remain unverified.

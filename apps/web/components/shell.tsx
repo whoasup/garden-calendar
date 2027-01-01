@@ -13,6 +13,7 @@ import {
   BookOpen,
   LayoutGrid,
 } from "lucide-react";
+import { usePreferences } from "./preferences";
 import { Logout } from "./login";
 import { Button } from "./ui/button";
 export function Providers({ children }: { children: ReactNode }) {
@@ -48,13 +49,68 @@ export function Header({
     () => setDark(document.documentElement.dataset.theme === "mocha"),
     [],
   );
-  function toggle() {
+  const { data: prefs, refetch, save } = usePreferences(privatePage);
+  useEffect(() => {
+    if (!privatePage) return;
+    const sync = () => {
+      if (!document.hidden) void refetch();
+    };
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
+    const timer = setInterval(sync, 60000);
+    return () => {
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
+      clearInterval(timer);
+    };
+  }, [privatePage, refetch]);
+  useEffect(() => {
+    if (!privatePage || !prefs) return;
+    const media = matchMedia("(prefers-color-scheme:dark)");
+    const apply = () => {
+      if (!prefs.theme) return;
+      const theme =
+        prefs.theme === "system"
+          ? media.matches
+            ? "mocha"
+            : "latte"
+          : prefs.theme;
+      remember("plant_theme", prefs.theme);
+      document.documentElement.dataset.theme = theme;
+      setDark(theme === "mocha");
+    };
+    apply();
+    media.addEventListener("change", apply);
+    if (prefs.locale) {
+      remember("plant_locale", prefs.locale);
+      if (
+        prefs.locale !== l &&
+        !document.querySelector(
+          '[data-dirty="true"],.backup-grid,#totp-secret,#security-password',
+        )
+      ) {
+        const url = new URL(location.href);
+        url.pathname = url.pathname.replace(/^\/(en|ru)/, "/" + prefs.locale);
+        location.replace(url);
+      }
+    }
+    return () => media.removeEventListener("change", apply);
+  }, [prefs, l, privatePage]);
+  async function toggle() {
     const theme = dark ? "latte" : "mocha";
+    if (privatePage) {
+      try {
+        await save({ theme });
+      } catch {
+        alert(t("prefs.error"));
+        return;
+      }
+    }
     document.documentElement.dataset.theme = theme;
     remember("plant_theme", theme);
     setDark(!dark);
   }
-  function language() {
+  async function language() {
     if (
       document.querySelector('[data-dirty="true"]') &&
       !confirm(t("common.discard"))
@@ -65,6 +121,14 @@ export function Header({
     for (const k of Array.from(url.searchParams.keys()))
       if (!["returnTo", "q", "status", "add", "history"].includes(k))
         url.searchParams.delete(k);
+    if (privatePage) {
+      try {
+        await save({ locale: other });
+      } catch {
+        alert(t("prefs.error"));
+        return;
+      }
+    }
     remember("plant_locale", other);
     location.assign(url);
   }

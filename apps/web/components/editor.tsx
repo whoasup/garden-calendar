@@ -1,4 +1,6 @@
 "use client";
+import { usePreferences } from "./preferences";
+import { calendarLabel } from "@contracts";
 import { useState, useEffect, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, Check } from "lucide-react";
@@ -41,6 +43,9 @@ export function Editor({
   finish?: (p: Plant) => void;
   cancel?: () => void;
 }) {
+  const prefs = usePreferences().data;
+  const displayDay = (s: string, l: string) =>
+    calendarLabel(s, prefs?.dateFormat) ?? formatDay(s, l);
   const l = useLocale(),
     t = useTranslations(),
     qc = useQueryClient();
@@ -268,7 +273,7 @@ export function Editor({
       </div>
       {next && (
         <p className="hint">
-          {t("plants.next")} · {formatDay(next, l)}
+          {t("plants.next")} · {displayDay(next, l)}
         </p>
       )}
       {wiki && (

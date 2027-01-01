@@ -9,6 +9,7 @@ import { z } from "zod";
 import { atomic, calendar, config } from "./core";
 import {
   credentials,
+  preferences,
   profile,
   profileSettings,
   previewProfile,
@@ -176,6 +177,23 @@ export function auth(app: Express, db: Pool) {
     bucket.count++;
     return ip;
   }
+  app.get("/api/v1/preferences", async (_, res) => {
+    const { rows } = await db.query(
+      "SELECT preferences FROM owner WHERE id=$1 AND state='active'",
+      [res.locals.actor],
+    );
+    if (!rows.length) throw new Failure(401, "UNAUTHORIZED");
+    res.json(preferences.parse(rows[0].preferences));
+  });
+  app.patch("/api/v1/preferences", async (req, res) => {
+    const patch = preferences.parse(req.body);
+    const { rows } = await db.query(
+      "UPDATE owner SET preferences=preferences || $2::jsonb WHERE id=$1 AND state='active' RETURNING preferences",
+      [res.locals.actor, patch],
+    );
+    if (!rows.length) throw new Failure(401, "UNAUTHORIZED");
+    res.json(preferences.parse(rows[0].preferences));
+  });
   const fields =
     "login, date_trunc('day', created_at, 'UTC') AS joined, profile_settings AS settings";
   const ownProfile = (row: {

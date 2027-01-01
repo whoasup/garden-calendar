@@ -9,6 +9,7 @@ import {
   Download,
   RefreshCw,
 } from "lucide-react";
+import { personalTime, usePreferences } from "./preferences";
 import { QRCodeSVG } from "qrcode.react";
 import { z } from "zod";
 import {
@@ -80,10 +81,8 @@ export function Security({ login }: { login: string }) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
-  const fmt = new Intl.DateTimeFormat(l, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  const prefs = usePreferences().data;
+  const fmt = { format: (date: Date) => personalTime(date, l, prefs ?? {}) };
   return (
     <main className="security-page stack">
       <div>
