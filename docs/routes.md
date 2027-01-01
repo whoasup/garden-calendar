@@ -53,3 +53,9 @@ POST /api/v1/profile/search accepts an exact local login in a JSON body. Only ac
 Authenticated GET /api/v1/preferences returns only saved choices for the current account. PATCH merges supplied fields in PostgreSQL. No account ID is accepted. Locale, theme, time zone, first weekday, calendar format and hour cycle are edited on /{locale}/profile. The signed-in header also persists language and theme changes. With no saved settings the browser and route supply defaults.
 
 The active tab checks for updates on focus, on becoming visible and every minute. Language navigation is suppressed during marked edits and factor setup. System theme follows the device. The first weekday is stored for calendar views. Native browser date pickers retain their own regional settings. Session timestamps are instants in the personal zone. Plant dates and garden midnight retain the garden zone.
+
+### Server administration
+
+An administrator opens /{locale}/admin from the private profile. Guests return through login. Authenticated members without an active administrator role receive a not-found page. GET /api/v1/admin/accounts requires an administrator and exposes login, role, state, mode, active invitation IDs and expirations and the last 20 administrative events. It excludes garden data, profile details, password hashes, session credentials and invitation secrets.
+
+All admin writes recheck privileges and require a live session created within 15 minutes. POST /admin/accounts accepts approve, reject, block, unblock, terminate, grant and revoke under /api/v1. Blocking and role changes end affected sessions. A transaction serializes transitions on the instance row and refuses loss of the last active administrator. POST /admin/create creates an active account. POST /admin/policy updates the registration mode. Leaving invitation mode invalidates unused codes. POST /admin/invites accepts an empty object to issue a 72-hour code once or an invitation ID to revoke it.

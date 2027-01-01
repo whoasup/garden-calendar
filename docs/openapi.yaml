@@ -107,9 +107,14 @@ paths:
         "403": {description: Server administrator required}
         "409": {description: Username unavailable}
   /admin/accounts:
+    get:
+      operationId: listAccounts
+      responses:
+        "200": {description: Account roles and states with recent administrative events and invitation metadata}
+        "403": {description: Administrator required}
     post:
       operationId: decideAccount
-      summary: Administrator approval, rejection, blocking or reinstatement
+      summary: Review applications and manage roles, sessions and account access
       requestBody:
         required: true
         content:
@@ -120,11 +125,21 @@ paths:
               required: [login, action]
               properties:
                 login: {type: string, pattern: "^[a-z0-9._-]{3,64}$"}
-                action: {enum: [approve, reject, block, unblock]}
+                action: {enum: [approve, reject, block, unblock, grant, revoke, terminate]}
       responses:
         "200": {description: Account state changed}
         "403": {description: Server administrator required}
         "409": {description: Transition refused}
+  /admin/invites:
+    post:
+      operationId: manageInvitation
+      responses:
+        "200": {description: New one-time token or confirmation of revocation by invitation ID}
+  /admin/policy:
+    post:
+      operationId: setRegistrationPolicy
+      responses:
+        "200": {description: Registration mode changed}
   /admission:
     get:
       operationId: admission

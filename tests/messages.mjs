@@ -28,6 +28,8 @@ for (const k of Object.keys(en)) {
         msg.format({
           days,
           name: "Plant",
+          action: "Approve",
+          login: "alice",
           seconds: 15,
           date: "2026-03-17",
           theme: "Latte",

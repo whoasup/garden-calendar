@@ -9,7 +9,8 @@
     "english": "English",
     "russian": "Русский",
     "security": "Security",
-    "profile": "Profile"
+    "profile": "Profile",
+    "admin": "Server administration"
   },
   "landing": {
     "title": "Water on time.\nGrow with ease.",
@@ -296,5 +297,39 @@
     "iso": "2026-03-18",
     "dmy": "18.03.2026",
     "mdy": "03/18/2026"
+  },
+  "admin": {
+    "users": "Accounts",
+    "active": "Active",
+    "blocked": "Blocked",
+    "pending": "Applications",
+    "role": "Administrator",
+    "member": "Member",
+    "search": "Search by username",
+    "all": "All",
+    "approve": "Approve",
+    "reject": "Reject",
+    "block": "Block",
+    "unblock": "Unblock",
+    "grant": "Grant administrator access",
+    "revoke": "Remove administrator access",
+    "terminate": "End sessions",
+    "create": "Create account",
+    "invite": "Create invitation",
+    "cancel": "Revoke",
+    "invites": "Invitations",
+    "empty": "No entries",
+    "expires": "Until {date}",
+    "token": "This one-time code expires in 72 hours. Copy it now and share it privately.",
+    "confirm": "{action} · {login}?",
+    "policy": "Apply mode",
+    "warning": "Leaving invitation mode revokes all unused invitation codes.",
+    "log": "Recent activity",
+    "fresh": "Changes require administrator access and a sign-in within the last 15 minutes. Sign out and back in.",
+    "conflict": "Check the login and account state. The last active administrator must retain access.",
+    "error": "Action failed. Refresh the list.",
+    "saved": "Done",
+    "retry": "Refresh",
+    "unknown": "Deleted account"
   }
 }

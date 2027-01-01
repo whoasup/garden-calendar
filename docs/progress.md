@@ -201,3 +201,13 @@ Production build, lint, typecheck, message checks, 18 unit and 14 integration te
 The first full Chromium run exposed a shared fixture dependency. The calendar test saved Russian for the common owner and unrelated cases expected English. The calendar test now uses a disposable invited account, and the test harness clears owner preferences in garden_test before each run. Chromium confirmed persistence of all six options across independent authenticated contexts on focus. Captured desktop and mobile review media using separate disposable sessions.
 
 Chromium passed 17 of 18 in the full rerun. The Wiki scenario switched to Russian and then assumed a typed English URL reset the saved account language. Updated the test to switch back via the header. Its isolated rerun passed, including the server-rendered routes without JavaScript. Firefox and WebKit remain unverified.
+
+### S11 fifth increment — server administration (review pending)
+
+ID04.1 and ID12.1 started with 404 on admin account listing and a Chromium timeout on the missing profile link. The integration test now verifies denial for members, session termination, rejection of stale sessions and concurrent self-demotion versus blocking. One transaction commits, one returns conflict and one active administrator remains. The UI omits self-actions. The browser checks account creation, filtering, grant, revoke, block, unblock and 360px layout.
+
+ID07.1, ID07.2, ID07.3 and ID12.2 partial. Verified mode updates, rejection, refusal of revoked codes and redaction of secrets in the administrative snapshot. Application messaging, reasons for rejection, email binding, SMTP tests, health diagnostics, limits and alerts remain open. The panel uses a 15-minute sign-in window, shows the latest 20 administrative events and searches the loaded account list.
+
+Production build, strict OpenSpec validation, lint, typechecking, 18 unit and 15 integration tests passed. The new confirmation message required action and login samples in the translation test. All 295 keys per locale passed after adding these samples.
+
+The complete Chromium project passed 19/19 on the production build, including the previously adjusted language preference cases. Firefox and WebKit remain unverified.

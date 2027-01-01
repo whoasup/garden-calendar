@@ -1086,3 +1086,28 @@ dl > div.row {
   min-width: 0;
   width: 100%;
 }
+.admin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-actions .btn {
+  font-size: 0.86rem;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.admin-status {
+  position: sticky;
+  top: 8px;
+  z-index: 3;
+  background: var(--tint);
+  color: var(--accent);
+  padding: 12px 18px;
+  border-radius: 16px;
+}
+.security-page .row.spread {
+  flex-wrap: wrap;
+}
+.account-row strong {
+  min-width: 0;
+}

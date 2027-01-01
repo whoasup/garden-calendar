@@ -104,6 +104,7 @@ function Lookup() {
   );
 }
 export function Profile({ initial }: { initial: z.infer<typeof profile> }) {
+  const locale = useLocale();
   const t = useTranslations(),
     [saved, setSaved] = useState(initial.settings),
     [s, set] = useState(initial.settings),
@@ -115,6 +116,11 @@ export function Profile({ initial }: { initial: z.infer<typeof profile> }) {
       <div>
         <p className="dateline">@{initial.login}</p>
         <h1 className="serif">{t("profile.title")}</h1>
+        {initial.admin && (
+          <a className="textlink" href={"/" + locale + "/admin"}>
+            {t("nav.admin")}
+          </a>
+        )}
       </div>
       <div className="security-panels">
         <form

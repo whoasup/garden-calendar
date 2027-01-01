@@ -47,3 +47,8 @@
 ## 8. Personal preference checks
 
 - [x] 8.1 ID11.2 Verify six preferences in two independent browser sessions, account-scoped updates and garden-local dates across midnight.
+
+## 9. Administration checks
+
+- [x] 9.1 ID04.1 ID12.1 Verify account creation, user search, blocking, role races, recent sign-in and session invalidation.
+- [x] 9.2 ID07.1 ID07.3 ID12.2 Verify admission mode changes, invitation revocation and redacted administrative history.

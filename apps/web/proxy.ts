@@ -30,6 +30,7 @@ export const config = {
     "/",
     "/login",
     "/profile",
+    "/admin",
     "/security",
     "/dashboard",
     "/wiki/:path*",

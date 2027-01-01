@@ -287,3 +287,86 @@ test("ID11.2 two sessions share preferences without moving garden midnight", asy
     await f.close();
   }
 });
+
+test("ID12.1 administration is scoped, audited and preserves a last administrator", async () => {
+  const f = await fixture();
+  try {
+    const a = await f.cookie();
+    const post = (Cookie: string, path: string, body: object) =>
+      f.api
+        .post("/api/v1/admin/" + path)
+        .set({ ...f.headers, Cookie })
+        .send(body);
+    const list = (Cookie: string) =>
+      f.api.get("/api/v1/admin/accounts").set({ Cookie });
+    await post(a, "create", { login: "bob", password: f.password }).expect(200);
+    const b = await f.cookie("bob");
+    await list(b).expect(403);
+    await post(b, "accounts", { login: "bob", action: "grant" }).expect(403);
+    const invite = (await post(a, "invites", {}).expect(200)).body;
+    const summary = (await list(a).expect(200)).body;
+    expect(summary.invites).toHaveLength(1);
+    expect(Object.keys(summary.accounts[0]).sort()).toEqual([
+      "admin",
+      "login",
+      "state",
+    ]);
+    expect(JSON.stringify(summary)).not.toContain(invite.token);
+    await post(a, "invites", { id: summary.invites[0].id }).expect(200);
+    await f.api
+      .post("/api/v1/register")
+      .set(f.headers)
+      .send({ login: "bad", token: invite.token, password: f.password })
+      .expect(403);
+    await post(a, "policy", { mode: "approval" }).expect(200);
+    expect((await list(a)).body.mode).toBe("approval");
+    await f.api
+      .post("/api/v1/register")
+      .set(f.headers)
+      .send({ login: "daria", password: f.password })
+      .expect(200, { status: "pending" });
+    await post(a, "accounts", { login: "daria", action: "reject" }).expect(200);
+    const reviewed = (await list(a)).body;
+    expect(
+      reviewed.accounts.map((r: { login: string }) => r.login),
+    ).not.toContain("daria");
+    expect(reviewed.audit[0]).toMatchObject({
+      actor: "alice",
+      target: null,
+      action: "reject",
+    });
+    expect(JSON.stringify(reviewed)).not.toContain(f.password);
+    expect(JSON.stringify(reviewed)).not.toContain(a.split("=")[1]);
+    await post(a, "accounts", { action: "terminate", login: "bob" }).expect(
+      200,
+    );
+    await list(b).expect(401);
+    await post(a, "accounts", { action: "grant", login: "bob" }).expect(200);
+    const c = await f.cookie("bob");
+    const race = await Promise.all([
+      post(a, "accounts", { action: "revoke", login: "alice" }),
+      post(c, "accounts", { action: "block", login: "bob" }),
+    ]);
+    expect(race.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(
+      (await f.db.query("SELECT id FROM owner WHERE state='active' AND admin"))
+        .rowCount,
+    ).toBe(1);
+    expect(
+      (
+        await f.db.query(
+          "SELECT * FROM account_audit WHERE action IN ('block','revoke')",
+        )
+      ).rowCount,
+    ).toBe(1);
+    await f.db.query("UPDATE sessions SET created_at=now()-interval '1 hour'");
+    const remaining = (
+      await f.db.query("SELECT login FROM owner WHERE admin AND state='active'")
+    ).rows[0].login;
+    await post(remaining === "alice" ? a : c, "policy", {
+      mode: "open",
+    }).expect(403);
+  } finally {
+    await f.close();
+  }
+}, 20000);

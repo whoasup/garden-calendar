@@ -92,7 +92,7 @@ export async function createAccount(
   if (!pending) await createGarden(c, id);
   return id as string;
 }
-export async function issueToken(db: Pool, initial: boolean) {
+export async function issueToken(db: Pool | PoolClient, initial: boolean) {
   const token = randomBytes(32).toString("hex");
   const r = await db.query(
     initial
@@ -195,7 +195,7 @@ export function auth(app: Express, db: Pool) {
     res.json(preferences.parse(rows[0].preferences));
   });
   const fields =
-    "login, date_trunc('day', created_at, 'UTC') AS joined, profile_settings AS settings";
+    "login, admin, date_trunc('day', created_at, 'UTC') AS joined, profile_settings AS settings";
   const ownProfile = (row: {
     login: string;
     joined: Date;

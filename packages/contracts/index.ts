@@ -21,7 +21,8 @@ export const session = clock.extend({
 });
 export type Session = z.infer<typeof session>;
 export function safeTarget(target?: string) {
-  if (target === "/security" || target === "/profile") return target;
+  if (target === "/admin" || target === "/security" || target === "/profile")
+    return target;
   if (target === "/wiki") return target;
   const found = target?.match(/^\/wiki\/([^/]+)(\/edit)?$/);
   return target && found && z.uuid().safeParse(found[1]).success
@@ -144,7 +145,15 @@ export const accountResult = z.strictObject({
 });
 export const accountDecision = z.strictObject({
   login: username,
-  action: z.enum(["approve", "reject", "block", "unblock"]),
+  action: z.enum([
+    "approve",
+    "reject",
+    "block",
+    "unblock",
+    "grant",
+    "revoke",
+    "terminate",
+  ]),
 });
 export const adminCreate = signup.omit({ token: true });
 
@@ -189,6 +198,7 @@ export const profileSettings = z.strictObject({
   showJoined: z.boolean(),
 });
 export const profile = z.strictObject({
+  admin: z.boolean(),
   login: username,
   joined: z.iso.datetime(),
   settings: profileSettings,
@@ -229,3 +239,23 @@ export function calendarLabel(iso: string, format: Preferences["dateFormat"]) {
   if (format === "dmy") return [day, month, year].join(".");
   if (format === "mdy") return [month, day, year].join("/");
 }
+export const adminOverview = z.strictObject({
+  mode: registration,
+  accounts: z.array(
+    z.strictObject({
+      login: username,
+      admin: z.boolean(),
+      state: z.enum(["active", "blocked", "pending"]),
+    }),
+  ),
+  invites: z.array(z.strictObject({ id: z.uuid(), expires: z.iso.datetime() })),
+  audit: z.array(
+    z.strictObject({
+      actor: username.nullable(),
+      target: username.nullable(),
+      action: z.string(),
+      at: z.iso.datetime(),
+    }),
+  ),
+});
+export const invitation = z.strictObject({ token: z.hex().length(64) });
