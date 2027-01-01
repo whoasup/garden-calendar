@@ -13,6 +13,7 @@ Allow independent users to join a server with separate private gardens.
 - ID05–ID06 Enforce database isolation and durable, replaceable job delivery.
 - ID07–ID10 Cover admission policies, local and federated login, optional factors, sessions and recovery.
 - ID11–ID13 Provide private profiles, operator controls and account lifecycle management.
+- ID14 Require session-bound authenticator enrollment, one-time recovery codes and per-account device controls.
 - QA11 Apply the [six acceptance gates](../../../docs/S11-ACCEPTANCE.md).
 
 ## Capabilities

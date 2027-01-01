@@ -235,3 +235,22 @@ The system SHALL meet all six gates in docs/S11-ACCEPTANCE.md.
 
 - **WHEN** the release candidate is submitted for acceptance
 - **THEN** required GitHub Actions checks pass and scenario evidence is complete before explicit acceptance and archival.
+
+### Requirement: ID14 Local credential protection
+
+The system SHALL keep session credentials private and require fresh proof of identity for changes to optional TOTP.
+
+#### Scenario: ID14.1 Enrollment
+
+- **WHEN** a user starts enrollment and supplies a current password and a valid code within ten minutes
+- **THEN** the server activates the encrypted secret, revokes other sessions and returns ten new recovery codes once
+
+#### Scenario: ID14.2 Replay and ownership
+
+- **WHEN** a previously accepted time step or recovery code is submitted again, including concurrently
+- **THEN** at most one session is issued and session management never exposes another account's sessions
+
+#### Scenario: ID14.3 Expiry and revocation
+
+- **WHEN** a user signs in normally or selects remember me and later signs out everywhere
+- **THEN** expiry is initially 24 hours or 30 days respectively and all of that user's sessions become invalid immediately after revocation

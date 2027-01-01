@@ -4,6 +4,8 @@ export const tokenName = (secure: boolean) =>
   secure ? "__Host-plant_session" : "plant_dev";
 export const username = z.string().regex(/^[a-z0-9._-]{3,64}$/);
 export const credentials = z.strictObject({
+  remember: z.boolean().optional(),
+  code: z.string().trim().max(40).optional(),
   login: username,
   password: z.string().min(1).max(128),
 });
@@ -19,6 +21,7 @@ export const session = clock.extend({
 });
 export type Session = z.infer<typeof session>;
 export function safeTarget(target?: string) {
+  if (target === "/security") return target;
   if (target === "/wiki") return target;
   const found = target?.match(/^\/wiki\/([^/]+)(\/edit)?$/);
   return target && found && z.uuid().safeParse(found[1]).success
@@ -144,3 +147,35 @@ export const accountDecision = z.strictObject({
   action: z.enum(["approve", "reject", "block", "unblock"]),
 });
 export const adminCreate = signup.omit({ token: true });
+
+export const deviceList = z.strictObject({
+  enabled: z.boolean(),
+  available: z.boolean(),
+  remaining: z.number().int(),
+  devices: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      current: z.boolean(),
+      agent: z.string(),
+      createdAt: z.iso.datetime(),
+      lastSeen: z.iso.datetime(),
+      expiresAt: z.iso.datetime(),
+    }),
+  ),
+});
+export const factorRequest = z.strictObject({
+  action: z.enum(["start", "confirm", "rotate", "disable"]),
+  password: z.string().min(1).max(128),
+  code: z.string().trim().max(40).optional(),
+});
+export const enrollment = z.strictObject({
+  uri: z.string().startsWith("otpauth://"),
+  secret: z.string(),
+});
+export const backupCodes = z.strictObject({
+  codes: z.array(z.string()).length(10),
+});
+export const passwordReset = z.strictObject({
+  token: z.hex().length(64),
+  password: z.string().min(15).max(128),
+});

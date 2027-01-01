@@ -9,6 +9,60 @@ servers:
 security:
 - ownerSession: []
 paths:
+  /auth/reset:
+    post:
+      operationId: resetPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token, password]
+              properties:
+                token: {type: string, writeOnly: true, pattern: '^[0-9a-f]{64}$'}
+                password: {type: string, writeOnly: true, minLength: 15, maxLength: 128}
+      responses:
+        "200": {description: Password replaced and sessions revoked}
+        "403": {description: Expired or invalid proof}
+  /auth/devices:
+    get:
+      operationId: listSessions
+      responses:
+        "200": {description: Account factor status and session metadata}
+    delete:
+      operationId: revokeAllSessions
+      responses:
+        "204": {description: All sessions for this account ended}
+  /auth/devices/{id}:
+    delete:
+      operationId: revokeDevice
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "204": {description: Session revoked}
+        "404": {description: Unknown device}
+  /auth/factor:
+    post:
+      operationId: manageTotp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action, password]
+              properties:
+                action: {enum: [start, confirm, rotate, disable]}
+                password: {type: string, writeOnly: true, minLength: 1, maxLength: 128}
+                code: {type: string, writeOnly: true, maxLength: 40}
+      responses:
+        "200": {description: "Enrollment data, new backup codes or disable confirmation"}
+        "403": {description: Fresh proof required}
+        "429": {description: Too many attempts}
   /admin/create:
     post:
       operationId: createAccount
@@ -243,7 +297,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '403':
-          description: Invalid Origin or request header
+          description: Origin rejected or FACTOR_REQUIRED with a correct password
           content:
             application/json:
               schema:
@@ -943,6 +997,7 @@ components:
           enum:
           - INVALID_INPUT
           - UNAUTHORIZED
+          - FACTOR_REQUIRED
           - FORBIDDEN
           - NOT_FOUND
           - STALE_VERSION
@@ -975,6 +1030,8 @@ components:
       type: object
       additionalProperties: false
       properties:
+        remember: {type: boolean, default: false}
+        code: {type: string, maxLength: 40, writeOnly: true}
         login:
           type: string
           pattern: ^[a-z0-9._-]{3,64}$

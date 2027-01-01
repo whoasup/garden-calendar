@@ -66,3 +66,19 @@ echo "$SNAP_DIR"
 - [OpenSpec changes](openspec/changes) and [contributor instructions](AGENTS.md)
 
 The workspace uses Next.js App Router, React, next-intl, TanStack Query and Form, shadcn-style components on Radix, Tailwind CSS and Lucide. NestJS hosts the HTTP adapter and PostgreSQL queries. Both sides import shared TypeScript and Zod contracts. The production build requires a running Node server for private SSR.
+
+## Optional two-step verification
+
+Before starting development, generate a persistent secret once in the ignored local environment file. Keep it private. Production uses the mounted key described in [RUNBOOK.md](RUNBOOK.md).
+
+```bash
+umask 077
+if ! grep -q '^TOTP_KEY\(_FILE\)\?=' .env; then
+  printf 'TOTP_KEY=%s\n' "$(openssl rand -hex 32)" >> .env
+fi
+set -a
+source .env
+set +a
+```
+
+Use Security to enroll an authenticator, save ten one-use recovery codes or end device sessions. Enrollment requires an encryption key. Existing enrolled accounts continue to require a second factor even if the key becomes unavailable. Run `pnpm exec tsx apps/api/cli.ts reset-link LOGIN en` locally to issue a single-use password reset link from a private terminal.

@@ -167,3 +167,17 @@ The branch starts at planning commit 3d9be91. Only fresh databases are supported
 Remaining work includes ID06.2, ID07.2–ID07.3, ID08–ID13 and all release gates. Complete invitation and administration UI, account limits, provider integration, factor enrollment, device controls, recovery, profile settings, audit, diagnostics and lifecycle workers. Firefox and WebKit installation returned HTTP 403 from Playwright distribution hosts. CI, the independent accessibility audit, restore drill and reference workload have no acceptance results for s11 yet.
 
 The full Chromium project passed 14 of 14 tests on the rebuilt application, including the registration switch that previously timed out. The separate bootstrap run replayed migrations, restarted the API after setup, checked that setup stayed closed with one administrator and garden, then created the second account by invitation. Its private Wiki HTML included a unique plant name only for the member. The final identity test also verified expired invitation rejection, rollback of locked writes, cleared identity on a one-connection pool and denied writes under a restricted role.
+
+### S11 second increment — account security (review pending)
+
+| Scenario | Evidence | Result |
+| --- | --- | --- |
+| ID09.1–ID09.3 partial, ID14.1–ID14.3 | tests/integration/security.test.ts | Initially missing device and factor endpoints. Verified session ownership, 24-hour and 30-day lifetimes, revocation, encrypted session-bound enrollment, expiry, password checks, replay rejection, code replacement and concurrent single use. |
+| ID10.1, ID10.3 partial | tests/integration/security.test.ts | Initially missing recovery module. Verified expired and concurrent links, session invalidation, retention of active TOTP and operator factor reset. |
+| ID09, ID14 | tests/e2e/security.spec.ts | The missing Security link initially timed out. Chromium now exercises enrollment, one-time backup login, global sign-out and the signed-out redirect in English and Russian. |
+
+The operator issues a 30-minute link in a trusted terminal. Store the TOTP key separately from the database. SMTP delivery, account administration UI, OIDC, private profiles, broader recent-confirmation coverage and the release gates remain open. Firefox and WebKit installers returned HTTP 403 in this environment.
+
+ID10.1 failed at fragment removal before the reset form existed. On the production build tests/e2e/reset.spec.ts now verifies removal, password replacement and sign-in. The full Chromium project passed 16/16. The strict spec check passed 15 items. Lint, typecheck, build, 214 message keys per locale and 17 unit tests passed. The integration suite passed 11 tests and the subsequent security-only run passed all four including a new enrollment-expiry case.
+
+The isolated bootstrap run passed ID01.1 and ID02.1 after replaying migrations through 016. Reviewed desktop and mobile screenshots with disposable credentials.

@@ -1,3 +1,5 @@
+import { redeemReset } from "./recovery";
+import { passwordReset } from "../../packages/contracts";
 import { randomBytes, createHash } from "node:crypto";
 import { hash, verify, argon2id } from "argon2";
 import type { Pool, PoolClient } from "pg";
@@ -12,7 +14,7 @@ import {
   signup,
   setup,
 } from "../../packages/contracts";
-const life = 30 * 86400000;
+import { checkFactor, security } from "./security";
 const digest = (token: string) => createHash("sha256").update(token).digest();
 export const passwordHash = (password: string) =>
   hash(password, {
@@ -54,6 +56,9 @@ export async function provision(
         current.id,
       ]);
       await c.query("DELETE FROM sessions WHERE owner_id=$1", [current.id]);
+      await c.query("DELETE FROM password_resets WHERE account_id=$1", [
+        current.id,
+      ]);
     } else if (!current) {
       await c.query("INSERT INTO instance(name) VALUES('Garden Calendar')");
       await createAccount(c, login, secret, true, false);
@@ -115,7 +120,9 @@ export function auth(app: Express, db: Pool) {
     if (
       (req.method === "GET" && req.path === "/admission") ||
       (req.method === "POST" &&
-        ["/auth/login", "/setup", "/register"].includes(req.path))
+        ["/auth/login", "/auth/reset", "/setup", "/register"].includes(
+          req.path,
+        ))
     )
       return next();
     const token = parse(req.headers.cookie || "")[name];
@@ -127,6 +134,10 @@ export function auth(app: Express, db: Pool) {
       )
     ).rows[0];
     if (!session) throw new Failure(401, "UNAUTHORIZED");
+    await db.query(
+      "UPDATE sessions SET last_seen=now() WHERE token_hash=$1 AND last_seen<now()-interval '1 minute'",
+      [digest(token)],
+    );
     res.locals.actor = session.id;
     res.locals.zone = session.zone;
     res.locals.session = {
@@ -143,7 +154,9 @@ export function auth(app: Express, db: Pool) {
     res.json({ mode: row?.mode ?? "setup" });
   });
   function limit(req: Request, res: Response) {
-    const ip = req.ip || "unknown";
+    const ip = req.path.endsWith("/factor")
+      ? "factor:" + res.locals.actor
+      : req.ip || "unknown";
     let bucket = limits.get(ip);
     if (!bucket || bucket.until <= Date.now()) {
       if (limits.size >= 5000) limits.delete(limits.keys().next().value!);
@@ -160,6 +173,15 @@ export function auth(app: Express, db: Pool) {
     bucket.count++;
     return ip;
   }
+  security(
+    app,
+    db,
+    limit,
+    (id) => limits.delete(id),
+    (res) => {
+      res.clearCookie(name, opts);
+    },
+  );
   app.post("/api/v1/setup", async (req, res) => {
     const ip = limit(req, res),
       body = setup.parse(req.body);
@@ -212,6 +234,13 @@ export function auth(app: Express, db: Pool) {
     });
     res.json({ status });
   });
+  app.post("/api/v1/auth/reset", async (req, res) => {
+    const input = passwordReset.parse(req.body);
+    const ip = limit(req, res);
+    await redeemReset(db, input.token, input.password);
+    limits.delete(ip);
+    res.json({ ok: true });
+  });
   app.post("/api/v1/auth/login", async (req, res) => {
     const body = credentials.parse(req.body);
     const ip = limit(req, res);
@@ -227,28 +256,33 @@ export function auth(app: Express, db: Pool) {
       owner.login !== body.login
     )
       throw new Failure(401, "UNAUTHORIZED");
+    const life = (body.remember ? 30 : 1) * 86400000;
     const token = randomBytes(32).toString("hex"),
       expiresAt = new Date(Date.now() + life);
     await atomic(db, async (c) => {
       const found = await c.query(
-        "SELECT 1 FROM owner WHERE password_hash=$1 AND id=$2 AND state='active' FOR SHARE",
+        "SELECT 1 FROM owner WHERE password_hash=$1 AND id=$2 AND state='active' FOR UPDATE",
         [owner.password_hash, owner.id],
       );
       if (!found.rowCount) throw new Failure(401, "UNAUTHORIZED");
+      await checkFactor(c, owner.id, body.code);
       await c.query("DELETE FROM sessions WHERE expires_at<=now()");
       await c.query(
-        "INSERT INTO sessions(token_hash,owner_id,expires_at) VALUES($1,$3,$2)",
-        [digest(token), expiresAt, owner.id],
+        "INSERT INTO sessions(token_hash,owner_id,expires_at,agent) VALUES($1,$3,$2,$4)",
+        [
+          digest(token),
+          expiresAt,
+          owner.id,
+          (req.get("User-Agent") || "").slice(0, 512),
+        ],
       );
     });
     limits.delete(ip);
-    res
-      .cookie(name, token, { ...opts, maxAge: life })
-      .json({
-        login: owner.login,
-        expiresAt,
-        ...calendar(new Date(), owner.zone),
-      });
+    res.cookie(name, token, { ...opts, maxAge: life }).json({
+      login: owner.login,
+      expiresAt,
+      ...calendar(new Date(), owner.zone),
+    });
   });
   app.get("/api/v1/auth/session", (_req, res) => {
     res.json({

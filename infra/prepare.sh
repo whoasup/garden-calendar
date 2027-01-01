@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 umask 077
 mkdir secrets || { echo 'Keep the existing secrets directory intact.' >&2; exit 1; }
-for key in postgres migrator runtime; do
+for key in postgres migrator runtime totp; do
   openssl rand -hex 32 > "secrets/$key"
 done
 printf 'postgresql://garden_app:%s@db:5432/garden\n' "$(cat secrets/runtime)" > secrets/runtime_url

@@ -1,0 +1,197 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { Pool } from "pg";
+import request from "supertest";
+import { expect, test, vi } from "vitest";
+import { URI } from "otpauth";
+import { application } from "../../apps/api/main";
+import { provision } from "../../apps/api/auth";
+import { deviceList, backupCodes } from "../../packages/contracts";
+
+async function fixture() {
+  if (!process.env.DATABASE_URL?.endsWith("/garden_test"))
+    throw Error("Disposable test database required");
+  vi.stubEnv("TOTP_KEY_FILE", undefined);
+  vi.stubEnv("TOTP_KEY", randomBytes(32).toString("hex"));
+  const schema = "auth_" + randomBytes(8).toString("hex");
+  const db = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    options: "-c search_path=" + schema,
+  });
+  const app = await application(db),
+    api = request(app.getHttpServer());
+  const password = randomUUID();
+  await db.query("CREATE SCHEMA " + schema);
+  for (const file of readdirSync("apps/api/db")
+    .filter((x) => x.endsWith(".sql"))
+    .sort())
+    await db.query(readFileSync("apps/api/db/" + file, "utf8"));
+  await provision(db, "alice", password, false);
+  const headers = { Origin: process.env.APP_ORIGIN!, "X-Plant-Request": "1" };
+  const login = (code?: string, remember = false, user = "alice") =>
+    api
+      .post("/api/v1/auth/login")
+      .set(headers)
+      .set("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0")
+      .send({ login: user, password, code, remember });
+  const cookie = async (user = "alice", remember = false) =>
+    (await login(undefined, remember, user).expect(200)).headers[
+      "set-cookie"
+    ][0].split(";")[0];
+  const devices = (session: string) =>
+    api.get("/api/v1/auth/devices").set("Cookie", session);
+  const revoke = (session: string, id = "") =>
+    api
+      .delete("/api/v1/auth/devices" + (id ? "/" + id : ""))
+      .set({ ...headers, Cookie: session });
+  const close = async () => {
+    await app.close();
+    await db.query("DROP SCHEMA " + schema + " CASCADE");
+    await db.end();
+    vi.unstubAllEnvs();
+  };
+  return { db, api, login, cookie, devices, revoke, close, password, headers };
+}
+test("ID09.2 ID14.3 device metadata, expiry and scoped revocation", async () => {
+  const f = await fixture();
+  try {
+    const a = await f.cookie(),
+      b = await f.cookie("alice", true);
+    const { devices } = deviceList.parse((await f.devices(a).expect(200)).body);
+    expect(devices).toHaveLength(2);
+    const other = devices.find((d) => !d.current)!;
+    for (const device of devices) {
+      expect(device.agent).toContain("Chrome");
+      expect(
+        Date.parse(device.expiresAt) - Date.parse(device.createdAt),
+      ).toBeCloseTo((device.current ? 1 : 30) * 86400000, -4);
+    }
+    await f.api
+      .post("/api/v1/admin/create")
+      .set({ ...f.headers, Cookie: a })
+      .send({ login: "bob", password: f.password })
+      .expect(200);
+    const bob = await f.cookie("bob");
+    await f.revoke(bob, other.id).expect(404);
+    await f.devices(b).expect(200);
+    await f.revoke(a, other.id).expect(204);
+    await f.devices(b).expect(401);
+    await f.devices(a).expect(200);
+    await f.revoke(a).expect(204);
+    await f.devices(a).expect(401);
+    await f.devices(bob).expect(200);
+  } finally {
+    await f.close();
+  }
+}, 20000);
+test("ID09.1 ID09.3 ID14.1 ID14.2 optional enrollment and serialized use", async () => {
+  const f = await fixture();
+  try {
+    const a = await f.cookie(),
+      b = await f.cookie();
+    const factor = (action: string, code?: string, password = f.password) =>
+      f.api
+        .post("/api/v1/auth/factor")
+        .set({ ...f.headers, Cookie: a })
+        .send({ action, password, code });
+    await factor("start", undefined, "wrong").expect(403);
+    const { body } = await factor("start").expect(200);
+    const otp = URI.parse(body.uri).generate();
+    await factor("confirm", "bad").expect(403);
+    const { codes } = backupCodes.parse((await factor("confirm", otp)).body);
+    expect(new Set(codes).size).toBe(10);
+    await f.devices(b).expect(401);
+    expect((await f.login().expect(403)).body.code).toBe("FACTOR_REQUIRED");
+    await f.login(otp).expect(401);
+    const results = await Promise.all([f.login(codes[0]), f.login(codes[0])]);
+    expect(results.map((x) => x.status).sort()).toEqual([200, 401]);
+    const rotated = backupCodes.parse((await factor("rotate", codes[1])).body);
+    await f.login(codes[2]).expect(401);
+    await f.login(rotated.codes[0]).expect(200);
+    await factor("disable", rotated.codes[1], "wrong").expect(403);
+    await factor("disable", rotated.codes[1]).expect(200);
+    await f.login().expect(200);
+  } finally {
+    await f.close();
+  }
+}, 20000);
+
+test("ID10.1 ID10.3 operator recovery is single use and preserves enrolled factors", async () => {
+  const f = await fixture();
+  try {
+    const { issueReset, resetFactor } = await import("../../apps/api/recovery");
+    const a = await f.cookie();
+    const factor = (action: string, code?: string) =>
+      f.api
+        .post("/api/v1/auth/factor")
+        .set({ ...f.headers, Cookie: a })
+        .send({ action, password: f.password, code });
+    const { body } = await factor("start").expect(200);
+    const { codes } = backupCodes.parse(
+      (await factor("confirm", URI.parse(body.uri).generate())).body,
+    );
+    const password = randomUUID();
+    const redeem = (token: string) =>
+      f.api.post("/api/v1/auth/reset").set(f.headers).send({ token, password });
+    const expired = await issueReset(f.db, "alice");
+    await f.db.query(
+      "UPDATE password_resets SET expires_at=now()-interval '1 minute'",
+    );
+    await redeem(expired).expect(403);
+    const token = await issueReset(f.db, "alice");
+    const raced = await Promise.all([redeem(token), redeem(token)]);
+    expect(raced.map((x) => x.status).sort()).toEqual([200, 403]);
+    await f.devices(a).expect(401);
+    await f.login().expect(401);
+    const login = (code?: string) =>
+      f.api
+        .post("/api/v1/auth/login")
+        .set(f.headers)
+        .send({ login: "alice", password, code });
+    await login().expect(403);
+    await login(codes[0]).expect(200);
+    await resetFactor(f.db, "alice");
+    expect((await f.db.query("SELECT * FROM sessions")).rowCount).toBe(0);
+    await login().expect(200);
+    expect(
+      (
+        await f.db.query(
+          "SELECT 1 FROM account_audit WHERE action='operator.factor-reset'",
+        )
+      ).rowCount,
+    ).toBe(1);
+  } finally {
+    await f.close();
+  }
+}, 20000);
+
+test("ID14 pending enrollment is encrypted, session-bound and time-limited", async () => {
+  const f = await fixture();
+  try {
+    const a = await f.cookie(),
+      b = await f.cookie();
+    const submit = (cookie: string, code?: string) =>
+      f.api
+        .post("/api/v1/auth/factor")
+        .set({ ...f.headers, Cookie: cookie })
+        .send({
+          action: code ? "confirm" : "start",
+          password: f.password,
+          code,
+        });
+    const { body } = await submit(a).expect(200);
+    const blob = (
+      await f.db.query("SELECT encrypted_seed FROM account_factors")
+    ).rows[0].encrypted_seed;
+    expect(blob.includes(Buffer.from(body.secret))).toBe(false);
+    const code = URI.parse(body.uri).generate();
+    await submit(b, code).expect(403);
+    await f.db.query(
+      "UPDATE account_factors SET pending_until=now()-interval '1 minute'",
+    );
+    await submit(a, code).expect(403);
+    await f.login().expect(200);
+  } finally {
+    await f.close();
+  }
+}, 20000);

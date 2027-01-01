@@ -119,3 +119,19 @@ The [December 31 container drill](https://github.com/whoasup/garden-calendar/act
 | caddy:2-alpine | `sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` |
 
 The test verified recovery to the same release after a deliberately failed schema upgrade. Testing a switch between two published application versions, uploading to a real remote vault and public certificate provisioning remain operator checks.
+
+## s11 local account recovery
+
+Use a private operator terminal. Never paste credentials, QR codes, backup codes or recovery links into logs or tickets. The setup script generates secrets/totp once using 32 random bytes encoded as hexadecimal. Keep this encryption key in the protected operator vault separately from database backups. On restore provision the original key before starting the API. A newly generated key cannot decrypt enrolled factors. Do not replace a live key without migrating enrolled secrets.
+
+After verifying the account owner's identity, run one of the following commands with the intended login. Deliver the link privately. Its URL fragment is read by the recovery page and cleared before submitting the password. A newer link supersedes an older one. The link expires in 30 minutes. Redemption ends all sessions and retains the second factor.
+
+```bash
+docker compose -f compose.production.yaml exec -T api node dist/apps/api/cli.js reset-link LOGIN ru
+```
+
+For documented emergency recovery after loss of both the authenticator and all backup codes, verify the account owner separately and record the incident. The following command removes the factor, outstanding links and sessions. Have the owner enroll a fresh authenticator immediately. Operator actions are distinguished by their audit action names and target account. The database cannot identify the individual shell operator.
+
+```bash
+docker compose -f compose.production.yaml exec -T api node dist/apps/api/cli.js reset-factor LOGIN --confirm
+```

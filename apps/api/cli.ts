@@ -1,3 +1,5 @@
+import { config } from "./core";
+import { issueReset, resetFactor } from "./recovery";
 import { seed } from "./catalog";
 import { issueToken, provision } from "./auth";
 import { execFileSync } from "node:child_process";
@@ -6,6 +8,21 @@ import { pool, atomic } from "./core";
 const command = process.argv[2];
 const db = pool(command === "migrate");
 async function run() {
+  if (command === "reset-link") {
+    const token = await issueReset(db, process.argv[3]);
+    console.log(
+      config().APP_ORIGIN +
+        "/" +
+        (process.argv[4] === "ru" ? "ru" : "en") +
+        "/reset#" +
+        token,
+    );
+    return;
+  }
+  if (command === "reset-factor" && process.argv[4] === "--confirm") {
+    await resetFactor(db, process.argv[3]);
+    return;
+  }
   if (command === "setup-token" || command === "invite") {
     console.log(await issueToken(db, command === "setup-token"));
     return;

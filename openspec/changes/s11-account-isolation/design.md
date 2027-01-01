@@ -62,3 +62,7 @@ Keep export downloads owner-scoped and recheck access when serving them. Version
 - s13 adds start page, card density, layout, dashboard widgets, accent colors and feature switches.
 - s14 adds logos, avatars, growing experience, interests, favorite species, optional region, growing conditions, published plant counts, privacy preview for showcases, storage tests, quotas, reporting and moderation audit.
 - s15 adds publication counts, integration controls, article and comment moderation, visibility restrictions and author choice of removal, anonymous retention or transfer with recipient consent. Preserve private garden boundaries throughout.
+
+### Local second factor and device controls
+
+Use /{locale}/security after session verification. Keep enrollment data in client memory and issue a QR locally. Encrypt the TOTP seed with AES-256-GCM under an operator-managed key and bind it to the account. Require password verification for setup, confirmation, rotation and removal, plus a fresh factor for an enrolled account. Serialize proof consumption on the account row. Store only hashes of random 128-bit recovery codes. Revoke other sessions on enrollment and removal. Use random public device IDs independent of cookie hashes. Do not expose raw agent strings or bearer tokens. Treat device labels as hints. The current account can end individual sessions or all its sessions.

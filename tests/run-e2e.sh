@@ -10,6 +10,8 @@ pnpm db:seed
 node tests/reset.mjs
 printf '%s\n' "$TEST_PASS" | pnpm owner:create
 printf '%s\n' "$TEST_PASS" | pnpm owner:rotate
+export TOTP_KEY="$(node -p 'crypto.randomBytes(32).toString("hex")')"
+unset TOTP_KEY_FILE
 node dist/apps/api/main.js &
 api=$!
 node node_modules/next/dist/bin/next start apps/web -H 127.0.0.1 -p 3002 &

@@ -32,3 +32,9 @@
 - [ ] 5.4 QA11.4 Execute the browser matrix and manual WCAG 2.2 AA review.
 - [ ] 5.5 QA11.5 Rehearse clean Compose installation, container restart, backup and isolated restoration without optional integrations.
 - [ ] 5.6 QA11.6 Verify GitHub Actions and traceability against docs/S11-ACCEPTANCE.md. Obtain explicit epic acceptance before any separate archive task.
+
+## 6. Security implementation checks
+
+- [x] 6.1 ID09.1 ID14.1 ID14.2 Test enrollment, password checks, code rotation, consumption and concurrent reuse.
+- [x] 6.2 ID09.2 ID14.3 Test session ownership, expiry, individual revocation and global logout.
+- [x] 6.3 Verify localized sign-in and security settings in Chromium with disposable secrets.

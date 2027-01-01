@@ -37,3 +37,7 @@ Open a Russian Wiki link as a guest. Verify the first protected response redirec
 ## s11 account entry
 
 The localized login page reads GET /api/v1/admission. Before initialization the operator submits POST /api/v1/setup with the CLI token. After initialization the page offers POST /api/v1/register according to policy. Account creation always requires a separate login. Account-specific responses use private no-store caching.
+
+The private /{locale}/security page lists devices and manages TOTP. The signed-out redirect targets login with a validated return path. POST /api/v1/auth/login accepts optional remember and code fields. A correct password with an enrolled account and no code returns FACTOR_REQUIRED without creating a session.
+
+Operator-issued recovery links use /{locale}/reset#TOKEN. The reset form clears the fragment on load and sends the token only in a POST body to /api/v1/auth/reset. Expired links fail without account disclosure. A successful password reset revokes sessions and preserves enrolled TOTP.
