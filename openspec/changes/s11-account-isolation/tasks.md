@@ -61,3 +61,7 @@
 
 - [x] 11.1 ID12.2 Test administrator-only metrics, storage scope, automatic refresh and redaction.
 - [x] 11.2 ID12.2 Verify TLS SMTP connection checks without sending mail. Reject untrusted destinations in request bodies and redact provider errors.
+
+## 12. Dispatch foundation
+- [x] 12.1 ID06.1 ID06.4 Test rollback, concurrent dispatch, retry delay and stable identifiers on lost acknowledgement.
+- [x] 12.2 ID06.3 Exercise the same reference-only dispatch contract with a test queue and pg-boss.

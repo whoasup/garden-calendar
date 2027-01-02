@@ -15,16 +15,30 @@ export async function enqueue(c: PoolClient, job: Work) {
     [job.id, job.kind, job.resource, job.after],
   );
 }
-export function relay(db: Pool, queue: JobQueue) {
-  return atomic(db, async (c) => {
+export async function relay(db: Pool, queue: JobQueue) {
+  const outcome = await atomic(db, async (c) => {
     const job = (
       await c.query<Work>(
-        'SELECT id,kind,resource,available_at AS "after" FROM job_outbox ORDER BY available_at,id LIMIT 1 FOR UPDATE SKIP LOCKED',
+        'SELECT id,kind,resource,available_at AS "after" FROM job_outbox WHERE retry_at <= now() ORDER BY available_at,id LIMIT 1 FOR UPDATE SKIP LOCKED',
       )
     ).rows[0];
     if (!job) return false;
-    await queue.send(job);
+    try {
+      await queue.send(job);
+    } catch (error) {
+      // Keep the intent and its original schedule even if the acknowledgement was lost.
+      await c.query(
+        `UPDATE job_outbox SET
+         retry_at = clock_timestamp() + make_interval(secs => least(300, 5 * (1 << retry_step))),
+         retry_step = least(6, retry_step + 1)
+         WHERE id=$1`,
+        [job.id],
+      );
+      return { error };
+    }
     await c.query("DELETE FROM job_outbox WHERE id=$1", [job.id]);
     return true;
   });
+  if (typeof outcome === "object") throw outcome.error;
+  return outcome;
 }

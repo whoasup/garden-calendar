@@ -1,14 +1,20 @@
 import { expect, test } from "vitest";
 import { randomUUID } from "node:crypto";
-import { pool, atomic } from "../../apps/api/core";
+import { atomic } from "../../apps/api/core";
+import { Pool } from "pg";
+import { readFileSync } from "node:fs";
 import { enqueue, relay, type Work } from "../../apps/api/jobs";
 import { openQueue } from "../../apps/api/postgres-queue";
 
 test("ID06.1 ID06.3 ID06.4 rollback and durable retry across adapters", async () => {
   if (!process.env.DATABASE_URL?.endsWith("/garden_test"))
     throw Error("test only");
-  const db = pool();
   const schema = "jobs" + randomUUID().replaceAll("-", "");
+  const local = schema + "_domain";
+  const db = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    options: "-c search_path=" + local,
+  });
   const work: Work = {
     id: randomUUID(),
     kind: "export",
@@ -16,6 +22,9 @@ test("ID06.1 ID06.3 ID06.4 rollback and durable retry across adapters", async ()
     after: new Date(),
   };
   try {
+    await db.query("CREATE SCHEMA " + local);
+    for (const file of ["014_outbox", "021_dispatch_retry"])
+      await db.query(readFileSync("apps/api/db/" + file + ".sql", "utf8"));
     await expect(
       atomic(db, async (c) => {
         await enqueue(c, work);
@@ -40,7 +49,13 @@ test("ID06.1 ID06.3 ID06.4 rollback and durable retry across adapters", async ()
     expect(attempts).toEqual([work]);
     const queue = await openQueue(process.env.DATABASE_URL, schema);
     try {
+      // Simulate a successful send followed by a lost acknowledgement.
+      await queue.send(work);
+      await db.query("UPDATE job_outbox SET retry_at=now()");
       await relay(db, queue);
+      await expect(
+        queue.send({ ...work, resource: randomUUID() }),
+      ).rejects.toThrow("Unconfirmed queue delivery");
       expect(await pending()).toBe(0);
       const job = await queue.read(work.id);
       expect(job?.id).toBe(work.id);
@@ -51,6 +66,7 @@ test("ID06.1 ID06.3 ID06.4 rollback and durable retry across adapters", async ()
     }
   } finally {
     await db.query("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+    await db.query("DROP SCHEMA IF EXISTS " + local + " CASCADE");
     await db.end();
   }
 }, 30000);
