@@ -370,3 +370,55 @@ test("ID12.1 administration is scoped, audited and preserves a last administrato
     await f.close();
   }
 }, 20000);
+
+test("ID15 last slot preserves the losing invitation and existing garden zones", async () => {
+  const f = await fixture();
+  try {
+    const a = await f.cookie();
+    const post = (path: string, data: object, Cookie = a) =>
+      f.api
+        .post("/api/v1/admin/" + path)
+        .set({ ...f.headers, Cookie })
+        .send(data);
+    const settings = {
+      name: "Orchard",
+      timeZone: "Asia/Tokyo",
+      accountLimit: 2,
+    };
+    await post("settings", settings).expect(200);
+    const invite = async () =>
+      (await post("invites", {}).expect(200)).body.token;
+    const tokens = [await invite(), await invite()];
+    const register = (i: number) =>
+      f.api
+        .post("/api/v1/register")
+        .set(f.headers)
+        .send({
+          login: ["rose", "iris"][i],
+          password: f.password,
+          token: tokens[i],
+        });
+    const results = await Promise.all([register(0), register(1)]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    const lost = results.findIndex((r) => r.status === 409);
+    expect(results[lost].body.code).toBe("ACCOUNT_LIMIT");
+    expect(
+      (await f.db.query("SELECT zone FROM gardens ORDER BY zone")).rows,
+    ).toEqual([{ zone: "Asia/Tokyo" }, { zone: "Europe/Moscow" }]);
+    await post("create", { login: "third", password: f.password }).expect(409);
+    await post("settings", { ...settings, accountLimit: 1 }).expect(409);
+    await post(
+      "settings",
+      settings,
+      await f.cookie(lost === 0 ? "iris" : "rose"),
+    ).expect(403);
+    await post("settings", { ...settings, accountLimit: null }).expect(200);
+    await register(lost).expect(200);
+    expect(
+      (await f.db.query("SELECT 1 FROM account_audit WHERE action='settings'"))
+        .rowCount,
+    ).toBe(2);
+  } finally {
+    await f.close();
+  }
+}, 20000);

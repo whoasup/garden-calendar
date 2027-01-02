@@ -3,6 +3,7 @@ import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import {
   registration,
+  serverSettings,
   adminCreate,
   accountDecision,
 } from "../../packages/contracts";
@@ -41,7 +42,11 @@ export function administration(app: Express, db: Pool) {
   app.get(route + "/accounts", async (_, res) => {
     const data = await atomic(db, async (c) => {
       await requireAdmin(c, res.locals.actor);
-      const mode = (await c.query("SELECT mode FROM instance")).rows[0].mode;
+      const { mode, ...settings } = (
+        await c.query(
+          'SELECT mode,name,zone AS "timeZone",account_limit AS "accountLimit" FROM instance',
+        )
+      ).rows[0];
       const accounts = (
         await c.query(
           "SELECT login,admin,state FROM owner ORDER BY (state='pending') DESC,login",
@@ -54,12 +59,29 @@ export function administration(app: Express, db: Pool) {
       ).rows;
       const audit = (
         await c.query(
-          "SELECT a.login AS actor,t.login AS target,e.action,e.recorded_at AS at FROM account_audit e LEFT JOIN owner a ON a.id=e.actor LEFT JOIN owner t ON t.id=e.target WHERE e.action IN ('approve','reject','block','unblock','grant','revoke','terminate','create','invite','cancel') OR e.action LIKE 'policy.%' ORDER BY e.recorded_at DESC LIMIT 20",
+          "SELECT a.login AS actor,t.login AS target,e.action,e.recorded_at AS at FROM account_audit e LEFT JOIN owner a ON a.id=e.actor LEFT JOIN owner t ON t.id=e.target WHERE e.action IN ('approve','reject','block','unblock','grant','revoke','terminate','create','invite','cancel','settings') OR e.action LIKE 'policy.%' ORDER BY e.recorded_at DESC LIMIT 20",
         )
       ).rows;
-      return { mode, accounts, invites, audit };
+      return { mode, settings, accounts, invites, audit };
     });
     res.json(data);
+  });
+  app.post(route + "/settings", async (req, res) => {
+    const { name, timeZone, accountLimit } = serverSettings.parse(req.body);
+    await atomic(db, async (c) => {
+      const actor = res.locals.actor;
+      await authorize(c, actor, res.locals.hash);
+      const updated = await c.query(
+        "UPDATE instance SET name=$1,zone=$2,account_limit=$3 WHERE $3::integer IS NULL OR $3 >= (SELECT count(*) FROM owner)",
+        [name, timeZone, accountLimit],
+      );
+      if (!updated.rowCount) throw new Failure(409, "ACCOUNT_LIMIT");
+      await c.query(
+        "INSERT INTO account_audit(actor,target,action) VALUES($1,$1,'settings')",
+        [actor],
+      );
+    });
+    res.json({ ok: true });
   });
   app.post(route + "/policy", async (req, res) => {
     const { mode } = z.strictObject({ mode: registration }).parse(req.body);

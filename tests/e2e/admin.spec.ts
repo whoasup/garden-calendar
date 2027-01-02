@@ -33,6 +33,20 @@ test("ID04 ID12 admin panel creates, grants, revokes and blocks", async ({
     row.getByRole("button", { name: "Заблокировать", exact: true }),
   ).toBeVisible();
   await page.setViewportSize({ width: 360, height: 800 });
+  const name = page.locator("#server-name");
+  await expect(name).toBeVisible();
+  const original = await name.inputValue();
+  for (const value of ["Orchard " + login, original]) {
+    await name.fill(value);
+    await Promise.all([
+      page.waitForResponse(
+        (r) => r.url().endsWith("/admin/settings") && r.status() === 200,
+      ),
+      page.locator("#server-save").click(),
+    ]);
+    await page.reload();
+    await expect(name).toHaveValue(value);
+  }
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
