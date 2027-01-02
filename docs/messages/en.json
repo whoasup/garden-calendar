@@ -1,4 +1,12 @@
 {
+  "personalExport": {
+    "title": "My data",
+    "description": "Profile, preferences, personal gardens, plants and watering history. Files are available for 24 hours. A new export replaces the previous one.",
+    "request": "Prepare export",
+    "pending": "Preparing files",
+    "download": "Download {format}",
+    "failed": "Could not update export. Try again."
+  },
   "nav": {
     "home": "Home",
     "dashboard": "Dashboard",

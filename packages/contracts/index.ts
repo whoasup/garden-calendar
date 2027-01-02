@@ -286,3 +286,11 @@ export const diagnostics = z.strictObject({
   smtp: mailState,
   checkedAt: z.iso.datetime(),
 });
+
+export const exportStatus = z
+  .strictObject({
+    id: z.uuid(),
+    status: z.enum(["pending", "ready"]),
+    expiresAt: z.iso.datetime().nullable(),
+  })
+  .nullable();

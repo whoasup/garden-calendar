@@ -1,3 +1,4 @@
+import { exportRoutes } from "./exports";
 import { administration } from "./administration";
 import { randomUUID } from "node:crypto";
 import { watering } from "./watering";
@@ -54,6 +55,7 @@ export async function application(db = pool()) {
   });
   if (process.env.NODE_ENV === "production") http.set("trust proxy", 1);
   auth(http, db);
+  exportRoutes(http, db);
   administration(http, db);
   catalog(http, db);
   plants(http, db);

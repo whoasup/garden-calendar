@@ -9,6 +9,55 @@ servers:
 security:
 - ownerSession: []
 paths:
+  /exports:
+    get:
+      operationId: latestExport
+      responses:
+        "200":
+          description: Current export status or null
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - {$ref: "#/components/schemas/ExportStatus"}
+                  - {type: "null"}
+    post:
+      operationId: requestExport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+      responses:
+        "202":
+          description: Pending private export
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ExportStatus"}
+  /exports/{id}/{format}:
+    get:
+      operationId: downloadExport
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+        - {in: path, name: format, required: true, schema: {type: string, enum: [json, csv]}}
+      responses:
+        "200":
+          description: Private version 1 attachment
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, profile, preferences, gardens, plants, waterings]
+                properties:
+                  version: {const: 1}
+                  profile: {type: object}
+                  preferences: {type: object}
+                  gardens: {type: array, items: {type: object}}
+                  plants: {type: array, items: {type: object}}
+                  waterings: {type: array, items: {type: object}}
+            text/csv:
+              schema: {type: string}
+        "404": {description: No available export}
   /auth/reset:
     post:
       operationId: resetPassword
@@ -1055,6 +1104,14 @@ components:
       in: cookie
       name: __Host-plant_session
   schemas:
+    ExportStatus:
+      type: object
+      additionalProperties: false
+      required: [id, status, expiresAt]
+      properties:
+        id: {type: string, format: uuid}
+        status: {type: string, enum: [pending, ready]}
+        expiresAt: {type: [string, "null"], format: date-time}
     Health:
       type: object
       additionalProperties: false

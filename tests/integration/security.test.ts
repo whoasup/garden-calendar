@@ -467,3 +467,93 @@ test("ID12.2 diagnostics are private and SMTP verification never exposes secrets
     await f.close();
   }
 }, 20000);
+
+test("ID13.1 ID06.2 private snapshot survives lost acknowledgement", async () => {
+  const f = await fixture();
+  try {
+    const a = await f.cookie();
+    await f.api
+      .post("/api/v1/admin/create")
+      .set({ ...f.headers, Cookie: a })
+      .send({ login: "bob", password: f.password })
+      .expect(200);
+    const b = await f.cookie("bob");
+    const requestExport = () =>
+      f.api
+        .post("/api/v1/exports")
+        .set({ ...f.headers, Cookie: a })
+        .send({})
+        .expect(202);
+    const {
+      body: { id },
+    } = await requestExport();
+    expect((await requestExport()).body.id).toBe(id);
+    const read = (cookie: string, format = "json") =>
+      f.api.get("/api/v1/exports/" + id + "/" + format).set("Cookie", cookie);
+    await read(a).expect(404);
+    await f.db.query(
+      `INSERT INTO plants(garden_id,name,interval_days) SELECT garden_id,CASE login WHEN 'alice' THEN '=A,"test"' ELSE 'foreign' END,3 FROM memberships JOIN owner ON owner.id=account_id`,
+    );
+    await f.db.query(
+      "INSERT INTO waterings(plant_id,watered_on) SELECT id,'2025-02-01' FROM plants",
+    );
+    const { buildExport } = await import("../../apps/api/exports");
+    const { openQueue } = await import("../../apps/api/postgres-queue");
+    const { relay } = await import("../../apps/api/jobs");
+    const schema = "worker" + randomBytes(8).toString("hex");
+    let queue = await openQueue(process.env.DATABASE_URL!, schema);
+    try {
+      await relay(f.db, queue);
+      await queue.consume(async (resource) => {
+        await buildExport(f.db, resource);
+        throw Error("lost ack");
+      });
+      await vi.waitFor(
+        async () => expect((await queue.read(id))?.state).toBe("retry"),
+        { timeout: 15000, interval: 150 },
+      );
+      await queue.close();
+      const first = (await read(a).expect(200)).body;
+      expect(first.version).toBe(1);
+      expect(first.plants).toHaveLength(1);
+      expect(first.waterings).toHaveLength(1);
+      expect(first.profile.login).toBe("alice");
+      expect(JSON.stringify(first)).not.toMatch(
+        /foreign|password|token|hash|bob/,
+      );
+      await read(b).expect(404);
+      await read(b, "csv").expect(404);
+      expect((await read(a, "csv").expect(200)).text).toContain(
+        `"'=A,""test"""`,
+      );
+      await f.db.query("UPDATE plants SET name='changed'");
+      queue = await openQueue(process.env.DATABASE_URL!, schema);
+      await queue.consume((resource) => buildExport(f.db, resource));
+      await vi.waitFor(
+        async () => expect((await queue.read(id))?.state).toBe("completed"),
+        { timeout: 25000, interval: 200 },
+      );
+      expect((await read(a).expect(200)).body).toEqual(first);
+      await f.db.query(
+        "UPDATE personal_exports SET expires_at=now()-interval '1 second'",
+      );
+      await read(a).expect(404);
+      const { body: replacement } = await requestExport();
+      await f.db.query("UPDATE owner SET state='blocked' WHERE login='alice'");
+      await buildExport(f.db, replacement.id);
+      expect(
+        (
+          await f.db.query("SELECT payload FROM personal_exports WHERE id=$1", [
+            replacement.id,
+          ])
+        ).rows[0].payload,
+      ).toBeNull();
+      await read(a).expect(401);
+    } finally {
+      await queue.close();
+      await f.db.query("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+    }
+  } finally {
+    await f.close();
+  }
+}, 60000);

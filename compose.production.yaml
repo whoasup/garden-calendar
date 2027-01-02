@@ -13,6 +13,18 @@ x-api: &api
   depends_on:
     db: {condition: service_healthy}
 services:
+  worker:
+    <<: *api
+    command: ["node","dist/apps/api/worker.js"]
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      db: {condition: service_healthy}
+    environment:
+      <<: *shared
+      DATABASE_URL_FILE: /run/secrets/runtime_url
+    secrets: [runtime_url]
+    networks: [data]
   db:
     image: ${PG_IMAGE:-postgres:17-bookworm}
     restart: unless-stopped

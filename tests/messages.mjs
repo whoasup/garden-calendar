@@ -27,6 +27,7 @@ for (const k of Object.keys(en)) {
       assert.ok(
         msg.format({
           days,
+          format: "JSON",
           name: "Plant",
           action: "Approve",
           count: 2,
