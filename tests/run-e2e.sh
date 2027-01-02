@@ -10,6 +10,8 @@ pnpm db:seed
 node tests/reset.mjs
 printf '%s\n' "$TEST_PASS" | pnpm owner:create
 printf '%s\n' "$TEST_PASS" | pnpm owner:rotate
+export TOTP_KEY="$(node -p 'crypto.randomBytes(32).toString("hex")')"
+unset TOTP_KEY_FILE
 node dist/apps/api/main.js &
 api=$!
 node node_modules/next/dist/bin/next start apps/web -H 127.0.0.1 -p 3002 &
@@ -21,4 +23,12 @@ for try in {1..30}; do
  if curl -fs http://127.0.0.1:3000/api/v1/health/ready && curl -fs http://127.0.0.1:3000/en >/dev/null; then break; fi
  sleep 1
 done
-pnpm exec playwright test "$@"
+# A full local run must start each engine with the same clean owner state.
+if (( $# )); then
+  pnpm exec playwright test "$@"
+else
+  for browser in chromium webkit firefox; do
+    node tests/reset.mjs
+    pnpm exec playwright test --project="$browser"
+  done
+fi

@@ -37,6 +37,8 @@ test("K01–K04 Wiki renders privately, edit propagates, scripts optional for re
   await page.getByRole("button", { name: "Change language" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.getByText(note)).toBeVisible();
+  await page.getByRole("button", { name: "Сменить язык" }).click();
+  await expect(page).toHaveURL(/\/en\/wiki\//);
   await page.goto("/en/dashboard");
   await expect(page.locator("article").filter({ hasText: name })).toContainText(
     "Every 5 days",

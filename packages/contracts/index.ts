@@ -4,6 +4,8 @@ export const tokenName = (secure: boolean) =>
   secure ? "__Host-plant_session" : "plant_dev";
 export const username = z.string().regex(/^[a-z0-9._-]{3,64}$/);
 export const credentials = z.strictObject({
+  remember: z.boolean().optional(),
+  code: z.string().trim().max(40).optional(),
   login: username,
   password: z.string().min(1).max(128),
 });
@@ -11,7 +13,7 @@ export const clock = z.object({
   today: z.iso.date(),
   nextMidnight: z.iso.datetime(),
   serverNow: z.iso.datetime(),
-  timeZone: z.literal("Europe/Moscow"),
+  timeZone: z.string().min(1),
 });
 export const session = clock.extend({
   login: username,
@@ -19,6 +21,8 @@ export const session = clock.extend({
 });
 export type Session = z.infer<typeof session>;
 export function safeTarget(target?: string) {
+  if (target === "/admin" || target === "/security" || target === "/profile")
+    return target;
   if (target === "/wiki") return target;
   const found = target?.match(/^\/wiki\/([^/]+)(\/edit)?$/);
   return target && found && z.uuid().safeParse(found[1]).success
@@ -115,3 +119,143 @@ export const logResult = z.strictObject({
   event: wateringEvent,
   created: z.boolean(),
 });
+
+export const registration = z.enum(["invite", "admin", "open", "approval"]);
+export const signup = z.strictObject({
+  login: username,
+  password: z.string().min(15).max(128),
+  token: z.hex().length(64).optional(),
+});
+export const setup = signup.extend({
+  token: z.hex().length(64),
+  name: z.string().trim().min(1).max(80),
+  locale: z.enum(["en", "ru"]),
+  timeZone: z
+    .string()
+    .refine(
+      (v) => Intl.supportedValuesOf("timeZone").includes(v) || v === "UTC",
+    ),
+  mode: registration,
+});
+export const admission = z.strictObject({
+  mode: registration.or(z.literal("setup")),
+});
+export const accountResult = z.strictObject({
+  status: z.enum(["created", "pending"]),
+});
+export const accountDecision = z.strictObject({
+  login: username,
+  action: z.enum([
+    "approve",
+    "reject",
+    "block",
+    "unblock",
+    "grant",
+    "revoke",
+    "terminate",
+  ]),
+});
+export const adminCreate = signup.omit({ token: true });
+
+export const deviceList = z.strictObject({
+  enabled: z.boolean(),
+  available: z.boolean(),
+  remaining: z.number().int(),
+  devices: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      current: z.boolean(),
+      agent: z.string(),
+      createdAt: z.iso.datetime(),
+      lastSeen: z.iso.datetime(),
+      expiresAt: z.iso.datetime(),
+    }),
+  ),
+});
+export const factorRequest = z.strictObject({
+  action: z.enum(["start", "confirm", "rotate", "disable"]),
+  password: z.string().min(1).max(128),
+  code: z.string().trim().max(40).optional(),
+});
+export const enrollment = z.strictObject({
+  uri: z.string().startsWith("otpauth://"),
+  secret: z.string(),
+});
+export const backupCodes = z.strictObject({
+  codes: z.array(z.string()).length(10),
+});
+export const passwordReset = z.strictObject({
+  token: z.hex().length(64),
+  password: z.string().min(15).max(128),
+});
+
+export const profileSettings = z.strictObject({
+  displayName: z.string().trim().max(64),
+  bio: z.string().trim().max(320),
+  discoverable: z.boolean(),
+  showName: z.boolean(),
+  showBio: z.boolean(),
+  showJoined: z.boolean(),
+});
+export const profile = z.strictObject({
+  admin: z.boolean(),
+  login: username,
+  joined: z.iso.datetime(),
+  settings: profileSettings,
+});
+export const visibleProfile = z.strictObject({
+  login: username,
+  displayName: z.string().optional(),
+  bio: z.string().optional(),
+  joined: z.iso.datetime().optional(),
+});
+export function previewProfile({
+  login,
+  joined,
+  settings: s,
+}: z.infer<typeof profile>) {
+  return visibleProfile.parse({
+    login,
+    ...(s.showName && s.displayName ? { displayName: s.displayName } : {}),
+    ...(s.showBio && s.bio ? { bio: s.bio } : {}),
+    ...(s.showJoined ? { joined } : {}),
+  });
+}
+
+export const preferences = z
+  .strictObject({
+    locale: setup.shape.locale,
+    theme: z.enum(["latte", "mocha", "system"]),
+    timeZone: setup.shape.timeZone,
+    dateFormat: z.enum(["local", "iso", "dmy", "mdy"]),
+    hourCycle: z.enum(["h12", "h23"]),
+    weekStart: z.enum(["mon", "sun", "sat"]),
+  })
+  .partial();
+export type Preferences = z.infer<typeof preferences>;
+export function calendarLabel(iso: string, format: Preferences["dateFormat"]) {
+  const [year, month, day] = iso.slice(0, 10).split("-");
+  if (format === "iso") return iso.slice(0, 10);
+  if (format === "dmy") return [day, month, year].join(".");
+  if (format === "mdy") return [month, day, year].join("/");
+}
+export const adminOverview = z.strictObject({
+  mode: registration,
+  accounts: z.array(
+    z.strictObject({
+      login: username,
+      admin: z.boolean(),
+      state: z.enum(["active", "blocked", "pending"]),
+    }),
+  ),
+  invites: z.array(z.strictObject({ id: z.uuid(), expires: z.iso.datetime() })),
+  audit: z.array(
+    z.strictObject({
+      actor: username.nullable(),
+      target: username.nullable(),
+      action: z.string(),
+      at: z.iso.datetime(),
+    }),
+  ),
+});
+export const invitation = z.strictObject({ token: z.hex().length(64) });

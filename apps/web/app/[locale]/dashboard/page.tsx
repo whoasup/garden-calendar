@@ -12,7 +12,7 @@ export default async function Dashboard({ params }: Route) {
     <>
       <Header privatePage />
       <main>
-        <Collection today={owner.today} />
+        <Collection zone={owner.timeZone} today={owner.today} />
       </main>
     </>
   );

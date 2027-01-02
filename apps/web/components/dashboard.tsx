@@ -1,4 +1,6 @@
 "use client";
+import { usePreferences } from "./preferences";
+import { calendarLabel } from "@contracts";
 import { useState, useEffect, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
@@ -20,16 +22,19 @@ import { z } from "zod";
 import { statuses, type Filter, type Plant, list, detail } from "@contracts";
 import { Button } from "./ui/button";
 import { Modal, Avatar, useDebounce } from "./picker";
-import { Editor, formatDay } from "./editor";
+import { Editor, formatDay as fallback } from "./editor";
 import { Quick, Toast, Journal, type Notice } from "./journal";
 import { api, reason } from "@/lib/client";
 import { Botanical } from "./botanical";
 import { Status } from "./status";
 type Dialog = { kind: "add" } | { kind: "edit" | "delete"; item: Plant };
-export function Collection({ today }: { today: string }) {
+export function Collection({ today, zone }: { today: string; zone: string }) {
   const t = useTranslations(),
     l = useLocale(),
     params = useSearchParams();
+  const prefs = usePreferences().data;
+  const displayDay = (s: string, l: string) =>
+    calendarLabel(s, prefs?.dateFormat) ?? fallback(s, l);
   const [text, search] = useState((params.get("q") || "").slice(0, 80)),
     q = useDebounce(text);
   const [status, setStatus] = useState<Filter>(
@@ -124,7 +129,8 @@ export function Collection({ today }: { today: string }) {
         <div>
           <h1 className="serif">{t("garden.label")}</h1>
           <p className="dateline">
-            {formatDay(data?.today || today, l)} · {t("common.moscow")}
+            {displayDay(data?.today || today, l)} ·{" "}
+            {zone === "Europe/Moscow" ? t("common.moscow") : zone}
           </p>
         </div>
         <Button onClick={() => open({ kind: "add" })}>
@@ -186,7 +192,7 @@ export function Collection({ today }: { today: string }) {
           <Botanical small />
           <h2>
             {t(
-              q && status==="all"
+              q && status === "all"
                 ? "plants.noResults"
                 : isFiltered
                   ? "filter.empty"
@@ -270,7 +276,7 @@ export function Collection({ today }: { today: string }) {
                   ].map(([label, d]) => (
                     <div key={label} className="row spread wrap">
                       <dt>{label}</dt>
-                      <dd>{formatDay(d, l)}</dd>
+                      <dd>{displayDay(d, l)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -321,6 +327,7 @@ export function Collection({ today }: { today: string }) {
             </div>
           ) : (
             <Editor
+              zone={zone}
               initial={q}
               item={dialog.kind === "edit" ? dialog.item : undefined}
               today={data?.today || today}

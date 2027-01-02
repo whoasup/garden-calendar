@@ -31,7 +31,7 @@ test("OpenAPI operations and response keys stay aligned", async () => {
   }
   expect(
     Object.values(spec.paths!).flatMap((v) => Object.keys(v!)).length,
-  ).toBe(15);
+  ).toBe(33);
   const valid = {
     id: "1689462c-f6b0-4a1c-9192-d5bafa6b7aa6",
     name: "A",

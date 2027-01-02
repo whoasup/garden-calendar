@@ -1,14 +1,270 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: Plant Tracker
   version: 1.1.0
-  description: Single-owner API. Browser writes require the exact application Origin and X-Plant-Request. Use stable
-    codes for translation. All event dates use Europe/Moscow.
+  description: Private garden API. Browser writes require the exact application Origin and X-Plant-Request. Use stable
+    codes for translation. Event dates use the garden time zone.
 servers:
 - url: /api/v1
 security:
 - ownerSession: []
 paths:
+  /auth/reset:
+    post:
+      operationId: resetPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token, password]
+              properties:
+                token: {type: string, writeOnly: true, pattern: '^[0-9a-f]{64}$'}
+                password: {type: string, writeOnly: true, minLength: 15, maxLength: 128}
+      responses:
+        "200": {description: Password replaced and sessions revoked}
+        "403": {description: Expired or invalid proof}
+  /preferences:
+    get:
+      operationId: getPreferences
+      responses:
+        "200": {description: Saved account preferences}
+    patch:
+      operationId: updatePreferences
+      responses:
+        "200": {description: Preferences after merging submitted fields}
+  /profile:
+    get:
+      operationId: readProfile
+      responses:
+        "200": {description: Own profile and privacy settings}
+    patch:
+      operationId: saveProfile
+      responses:
+        "200": {description: Updated profile and privacy settings}
+  /profile/search:
+    post:
+      operationId: findProfile
+      responses:
+        "200": {description: Only opted-in fields of an active local account}
+        "404": {description: Hidden or unknown account}
+  /auth/devices:
+    get:
+      operationId: listSessions
+      responses:
+        "200": {description: Account factor status and session metadata}
+    delete:
+      operationId: revokeAllSessions
+      responses:
+        "204": {description: All sessions for this account ended}
+  /auth/devices/{id}:
+    delete:
+      operationId: revokeDevice
+      parameters:
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "204": {description: Session revoked}
+        "404": {description: Unknown device}
+  /auth/factor:
+    post:
+      operationId: manageTotp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action, password]
+              properties:
+                action: {enum: [start, confirm, rotate, disable]}
+                password: {type: string, writeOnly: true, minLength: 1, maxLength: 128}
+                code: {type: string, writeOnly: true, maxLength: 40}
+      responses:
+        "200": {description: "Enrollment data, new backup codes or disable confirmation"}
+        "403": {description: Fresh proof required}
+        "429": {description: Too many attempts}
+  /admin/create:
+    post:
+      operationId: createAccount
+      summary: Create an active local account as a server administrator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [login, password]
+              properties:
+                login: {type: string, pattern: "^[a-z0-9._-]{3,64}$"}
+                password: {type: string, minLength: 15, maxLength: 128, writeOnly: true}
+      responses:
+        "200": {description: Account created}
+        "403": {description: Server administrator required}
+        "409": {description: Username unavailable}
+  /admin/accounts:
+    get:
+      operationId: listAccounts
+      responses:
+        "200": {description: Account roles and states with recent administrative events and invitation metadata}
+        "403": {description: Administrator required}
+    post:
+      operationId: decideAccount
+      summary: Review applications and manage roles, sessions and account access
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [login, action]
+              properties:
+                login: {type: string, pattern: "^[a-z0-9._-]{3,64}$"}
+                action: {enum: [approve, reject, block, unblock, grant, revoke, terminate]}
+      responses:
+        "200": {description: Account state changed}
+        "403": {description: Server administrator required}
+        "409": {description: Transition refused}
+  /admin/invites:
+    post:
+      operationId: manageInvitation
+      responses:
+        "200": {description: New one-time token or confirmation of revocation by invitation ID}
+  /admin/policy:
+    post:
+      operationId: setRegistrationPolicy
+      responses:
+        "200": {description: Registration mode changed}
+  /admission:
+    get:
+      operationId: admission
+      security: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - mode
+                properties:
+                  mode:
+                    enum:
+                    - invite
+                    - admin
+                    - open
+                    - approval
+                    - setup
+        default:
+          description: Invalid input, unavailable or denied
+  /setup:
+    post:
+      operationId: setup
+      security: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    enum:
+                    - created
+        default:
+          description: Invalid input, unavailable or denied
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                login:
+                  type: string
+                  pattern: ^[a-z0-9._-]{3,64}$
+                password:
+                  type: string
+                  minLength: 15
+                  maxLength: 128
+                token:
+                  type: string
+                  pattern: ^[0-9a-fA-F]{64}$
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                locale:
+                  enum:
+                  - en
+                  - ru
+                timeZone:
+                  type: string
+                mode:
+                  enum:
+                  - invite
+                  - admin
+                  - open
+                  - approval
+              required:
+              - login
+              - password
+              - token
+              - name
+              - locale
+              - timeZone
+              - mode
+  /register:
+    post:
+      operationId: register
+      security: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    enum:
+                    - created
+                    - pending
+        default:
+          description: Invalid input, unavailable or denied
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                login:
+                  type: string
+                  pattern: ^[a-z0-9._-]{3,64}$
+                password:
+                  type: string
+                  minLength: 15
+                  maxLength: 128
+                token:
+                  type: string
+                  pattern: ^[0-9a-fA-F]{64}$
+              required:
+              - login
+              - password
   /health/live:
     get:
       operationId: live
@@ -80,7 +336,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '403':
-          description: Invalid Origin or request header
+          description: Origin rejected or FACTOR_REQUIRED with a correct password
           content:
             application/json:
               schema:
@@ -780,6 +1036,7 @@ components:
           enum:
           - INVALID_INPUT
           - UNAUTHORIZED
+          - FACTOR_REQUIRED
           - FORBIDDEN
           - NOT_FOUND
           - STALE_VERSION
@@ -812,6 +1069,8 @@ components:
       type: object
       additionalProperties: false
       properties:
+        remember: {type: boolean, default: false}
+        code: {type: string, maxLength: 40, writeOnly: true}
         login:
           type: string
           pattern: ^[a-z0-9._-]{3,64}$
@@ -845,8 +1104,7 @@ components:
           format: date-time
         timeZone:
           type: string
-          enum:
-          - Europe/Moscow
+          description: Garden IANA time zone
       required:
       - login
       - expiresAt
@@ -914,9 +1172,9 @@ components:
           type: string
           format: uuid
         speciesKey:
-          type: string
+          type: [string, "null"]
           pattern: ^[a-z0-9-]{1,80}$
-          nullable: true
+
         name:
           type: string
           minLength: 1
@@ -1015,8 +1273,7 @@ components:
           format: date-time
         timeZone:
           type: string
-          enum:
-          - Europe/Moscow
+          description: Garden IANA time zone
       required:
       - items
       - counts
@@ -1057,9 +1314,9 @@ components:
           pattern: ^\d{4}-\d{2}-\d{2}$
           description: Valid YYYY-MM-DD date. Event dates must fall between 1900-01-01 and today in Moscow.
         speciesKey:
-          type: string
+          type: [string, "null"]
           pattern: ^[a-z0-9-]{1,80}$
-          nullable: true
+
       required:
       - name
       - description
@@ -1185,9 +1442,9 @@ components:
           type: string
           format: uuid
         speciesKey:
-          type: string
+          type: [string, "null"]
           pattern: ^[a-z0-9-]{1,80}$
-          nullable: true
+
         name:
           type: string
           minLength: 1

@@ -1,7 +1,7 @@
 import { Header } from "@/components/shell";
-import { Login } from "@/components/login";
+import { Entry } from "@/components/account-entry";
 import { Botanical } from "@/components/botanical";
-import { translator, type Route } from "@/lib/locale";
+import { type Route } from "@/lib/locale";
 import { check, privateMeta } from "@/lib/server";
 import { safeTarget } from "@contracts";
 export async function generateMetadata({ params }: Route) {
@@ -23,8 +23,7 @@ export default async function Page({
           <Botanical />
         </div>
         <section className="panel stack">
-          <h1 className="serif">{translator(locale)("auth.heading")}</h1>
-          <Login target={target} />
+          <Entry target={target} />
         </section>
       </main>
     </div>

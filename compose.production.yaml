@@ -48,8 +48,9 @@ services:
     environment:
       <<: *shared
       DATABASE_URL_FILE: /run/secrets/runtime_url
+      TOTP_KEY_FILE: /run/secrets/totp
       OWNER_LOGIN: ${OWNER_LOGIN:-owner}
-    secrets: [runtime_url]
+    secrets: [runtime_url, totp]
     networks: [app, data]
     healthcheck:
       test: ["CMD", "node","-e","fetch('http://127.0.0.1:3001/api/v1/health/ready').then(r=>process.exit(r.ok?0:1))"]
@@ -99,3 +100,4 @@ secrets:
   runtime: {file: ./secrets/runtime}
   migration_url: {file: ./secrets/migration_url}
   runtime_url: {file: ./secrets/runtime_url}
+  totp: {file: ./secrets/totp}

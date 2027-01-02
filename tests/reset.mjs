@@ -14,4 +14,5 @@ if (
 )
   throw Error("Wrong test database");
 await db.query("TRUNCATE TABLE waterings,plants,sessions");
+await db.query("UPDATE owner SET preferences='{}' WHERE login='owner'");
 await db.end();

@@ -26,5 +26,13 @@ export function proxy(req: NextRequest) {
   return res;
 }
 export const config = {
-  matcher: ["/", "/login", "/dashboard", "/wiki/:path*"],
+  matcher: [
+    "/",
+    "/login",
+    "/profile",
+    "/admin",
+    "/security",
+    "/dashboard",
+    "/wiki/:path*",
+  ],
 };

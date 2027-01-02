@@ -85,3 +85,7 @@ Return stable codes for 400 INVALID_INPUT, 401 UNAUTHORIZED, 403 FORBIDDEN, 404 
 - Require the exact APP_ORIGIN and X-Plant-Request equal to 1 on browser POST, PATCH and DELETE including login. Deny foreign origins and cross-origin credentials. Never mutate via GET. Token values stay out of scripts, public environment variables and client storage.
 - Logout revokes the active session and expires its cookie. On protected 401 or logout, cancel requests, clear private caches and drafts, notify other tabs of the same browser and verify access on pageshow before revealing restored views. On a failed logout hide private data and offer retry without claiming revocation.
 - Apply a production-tested content security policy, anti-framing, nosniff and restrictive referrer policy. Log a request identifier, route template, response code and latency. Omit cookie headers, query strings, request bodies, private names and notes, secrets and connection strings. See routes.md for server forwarding and cache rules.
+
+## s11 private gardens
+
+Fresh databases use one instance row and distinct account identities. Each active account gets a private garden and a membership. Session lookup supplies the actor. Every collection query uses an explicit garden predicate and transaction-local actor context for RLS. The migration role owns policies. The production API role must never own tables or bypass RLS.

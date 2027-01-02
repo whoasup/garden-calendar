@@ -1,4 +1,6 @@
 "use client";
+import { usePreferences } from "./preferences";
+import { calendarLabel } from "@contracts";
 import { useState, useEffect, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, Check } from "lucide-react";
@@ -27,6 +29,7 @@ export const formatDay = (s: string, l: string) =>
 export function Editor({
   item,
   today,
+  zone,
   initial = "",
   wiki = false,
   finish,
@@ -34,11 +37,15 @@ export function Editor({
 }: {
   item?: Plant | Details;
   today: string;
+  zone: string;
   initial?: string;
   wiki?: boolean;
   finish?: (p: Plant) => void;
   cancel?: () => void;
 }) {
+  const prefs = usePreferences().data;
+  const displayDay = (s: string, l: string) =>
+    calendarLabel(s, prefs?.dateFormat) ?? formatDay(s, l);
   const l = useLocale(),
     t = useTranslations(),
     qc = useQueryClient();
@@ -154,7 +161,7 @@ export function Editor({
       <div>
         <label htmlFor="name">{t("plants.name")}</label>
         <input
-          disabled={!ready||busy}
+          disabled={!ready || busy}
           required
           id="name"
           value={name}
@@ -162,7 +169,7 @@ export function Editor({
           aria-invalid={bad === "name"}
         />
       </div>
-      <fieldset disabled={!ready||busy}>
+      <fieldset disabled={!ready || busy}>
         <legend className="label">{t("plants.icon")}</legend>
         <div className="icons">
           {images.map((Image, i) => (
@@ -198,7 +205,7 @@ export function Editor({
           {t("plants.description")} · {Array.from(description).length}/2000
         </label>
         <textarea
-          disabled={!ready||busy}
+          disabled={!ready || busy}
           rows={2}
           id="description"
           value={description}
@@ -209,7 +216,7 @@ export function Editor({
       <div>
         <label htmlFor="intervalDays">{t("plants.interval")}</label>
         <input
-          disabled={!ready||busy}
+          disabled={!ready || busy}
           id="intervalDays"
           required
           inputMode="numeric"
@@ -224,11 +231,12 @@ export function Editor({
       </div>
       <div>
         <label htmlFor="lastWateredOn">
-          {t("plants.last")} · {t("common.moscow")}
+          {t("plants.last")} ·{" "}
+          {zone === "Europe/Moscow" ? t("common.moscow") : zone}
         </label>
         <div className="row">
           <input
-          disabled={!ready||busy}
+            disabled={!ready || busy}
             type="date"
             required
             readOnly={!!item}
@@ -265,7 +273,7 @@ export function Editor({
       </div>
       {next && (
         <p className="hint">
-          {t("plants.next")} · {formatDay(next, l)}
+          {t("plants.next")} · {displayDay(next, l)}
         </p>
       )}
       {wiki && (
@@ -274,7 +282,7 @@ export function Editor({
             {t("wiki.notes")} · {Array.from(notes).length}/10000
           </label>
           <textarea
-          disabled={!ready||busy}
+            disabled={!ready || busy}
             rows={6}
             id="careNotes"
             value={notes}

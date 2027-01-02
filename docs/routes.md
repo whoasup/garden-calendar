@@ -33,3 +33,29 @@ The base URL is a single HTTPS origin. Replace {locale} with en or ru and {id} w
 ## Route acceptance example
 
 Open a Russian Wiki link as a guest. Verify the first protected response redirects without an article. Complete login in English. Inspect the English article and editor with JavaScript disabled. Re-enable JavaScript and change the period from seven to five. The entry and dashboard show the new deadline. Sign out and reload the same URL with a fresh guest context. Inspect HTML, RSC responses, cache headers and browser Back behavior.
+
+## s11 account entry
+
+The localized login page reads GET /api/v1/admission. Before initialization the operator submits POST /api/v1/setup with the CLI token. After initialization the page offers POST /api/v1/register according to policy. Account creation always requires a separate login. Account-specific responses use private no-store caching.
+
+The private /{locale}/security page lists devices and manages TOTP. The signed-out redirect targets login with a validated return path. POST /api/v1/auth/login accepts optional remember and code fields. A correct password with an enrolled account and no code returns FACTOR_REQUIRED without creating a session.
+
+Operator-issued recovery links use /{locale}/reset#TOKEN. The reset form clears the fragment on load and sends the token only in a POST body to /api/v1/auth/reset. Expired links fail without account disclosure. A successful password reset revokes sessions and preserves enrolled TOTP.
+
+### Private profiles
+
+The authenticated /{locale}/profile route reads GET /api/v1/profile without caching. PATCH /api/v1/profile replaces the current user's display name, bio, discovery flag and field visibility flags. The server derives account identity from the session. The preview shows unsaved choices, while lookup uses saved settings.
+
+POST /api/v1/profile/search accepts an exact local login in a JSON body. Only active accounts that explicitly enable lookup are eligible. Missing, hidden and inactive accounts return the same 404. A match includes the login and only opted-in fields. Email, internal IDs, roles, gardens and activity are excluded. Joined dates use the UTC calendar date.
+
+### Account preferences
+
+Authenticated GET /api/v1/preferences returns only saved choices for the current account. PATCH merges supplied fields in PostgreSQL. No account ID is accepted. Locale, theme, time zone, first weekday, calendar format and hour cycle are edited on /{locale}/profile. The signed-in header also persists language and theme changes. With no saved settings the browser and route supply defaults.
+
+The active tab checks for updates on focus, on becoming visible and every minute. Language navigation is suppressed during marked edits and factor setup. System theme follows the device. The first weekday is stored for calendar views. Native browser date pickers retain their own regional settings. Session timestamps are instants in the personal zone. Plant dates and garden midnight retain the garden zone.
+
+### Server administration
+
+An administrator opens /{locale}/admin from the private profile. Guests return through login. Authenticated members without an active administrator role receive a not-found page. GET /api/v1/admin/accounts requires an administrator and exposes login, role, state, mode, active invitation IDs and expirations and the last 20 administrative events. It excludes garden data, profile details, password hashes, session credentials and invitation secrets.
+
+All admin writes recheck privileges and require a live session created within 15 minutes. POST /admin/accounts accepts approve, reject, block, unblock, terminate, grant and revoke under /api/v1. Blocking and role changes end affected sessions. A transaction serializes transitions on the instance row and refuses loss of the last active administrator. POST /admin/create creates an active account. POST /admin/policy updates the registration mode. Leaving invitation mode invalidates unused codes. POST /admin/invites accepts an empty object to issue a 72-hour code once or an invitation ID to revoke it.

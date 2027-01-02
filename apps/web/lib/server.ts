@@ -37,7 +37,13 @@ export async function check(locale: string, target?: string, guest = false) {
 }
 export function privateMeta(
   locale: string,
-  key: "nav.dashboard" | "nav.wiki" | "nav.login",
+  key:
+    | "nav.admin"
+    | "nav.profile"
+    | "nav.security"
+    | "nav.dashboard"
+    | "nav.wiki"
+    | "nav.login",
 ) {
   return {
     robots: { index: false, follow: false },

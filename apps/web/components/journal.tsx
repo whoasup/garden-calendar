@@ -1,4 +1,6 @@
 "use client";
+import { usePreferences } from "./preferences";
+import { calendarLabel } from "@contracts";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations, useLocale } from "next-intl";
@@ -7,7 +9,7 @@ import { addDays, history, plant, logResult, type Plant } from "@contracts";
 import { api, reason } from "@/lib/client";
 import { Button } from "./ui/button";
 import { Modal } from "./picker";
-import { formatDay } from "./editor";
+import { formatDay as fallback } from "./editor";
 export type Notice = {
   message: string;
   undo?: { url: string; version: number };
@@ -133,6 +135,9 @@ export function Journal({
   const t = useTranslations(),
     l = useLocale(),
     qc = useQueryClient();
+  const prefs = usePreferences().data;
+  const displayDay = (s: string, l: string) =>
+    calendarLabel(s, prefs?.dateFormat) ?? fallback(s, l);
   const [mode, change] = useState<"manual" | "correct" | "undo">(),
     [value, date] = useState(""),
     [error, report] = useState(""),
@@ -208,7 +213,7 @@ export function Journal({
                     <strong>{t("water.confirm")}</strong>
                     <p>
                       {t("water.preview", {
-                        date: formatDay(
+                        date: displayDay(
                           addDays(prev.wateredOn, p.intervalDays),
                           l,
                         ),
@@ -269,7 +274,7 @@ export function Journal({
               <div key={entry.id} className="row">
                 <History />
                 <time dateTime={entry.wateredOn}>
-                  {formatDay(entry.wateredOn, l)}
+                  {displayDay(entry.wateredOn, l)}
                 </time>
               </div>
             ))}

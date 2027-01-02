@@ -14,6 +14,9 @@ export function Login({ target }: { target: string }) {
     l = useLocale(),
     [reveal, show] = useState(false),
     [error, setError] = useState("");
+  const [remember, setRemember] = useState(false),
+    [challenge, setChallenge] = useState(false),
+    [code, setCode] = useState("");
   const form = useForm({
     defaultValues: { login: "", password: "" },
     onSubmit: async ({ value }) => {
@@ -21,13 +24,22 @@ export function Login({ target }: { target: string }) {
       try {
         if (!credentials.safeParse(value).success)
           throw new ApiError("UNAUTHORIZED", 401);
-        await api("/auth/login", session, "POST", value);
+        await api("/auth/login", session, "POST", {
+          ...value,
+          remember,
+          code: code || undefined,
+        });
         location.replace("/" + l + target);
       } catch (e) {
-        form.setFieldValue("password", "");
+        setCode("");
+        if (e instanceof ApiError && e.code === "FACTOR_REQUIRED") {
+          setChallenge(true);
+          return;
+        }
+        if (!challenge) form.setFieldValue("password", "");
         setError(
           e instanceof ApiError && e.status === 401
-            ? t("auth.invalid")
+            ? t(challenge ? "security.bad" : "auth.invalid")
             : e instanceof ApiError && e.status === 429
               ? t("auth.limited", { seconds: e.seconds })
               : t(reason(e)),
@@ -59,7 +71,13 @@ export function Login({ target }: { target: string }) {
                   required
                   maxLength={name === "login" ? 64 : 128}
                   value={field.state.value}
-                  onChange={(e) => field.handleChange(e.target.value)}
+                  onChange={(e) => {
+                    if (challenge) {
+                      setChallenge(false);
+                      setCode("");
+                    }
+                    field.handleChange(e.target.value);
+                  }}
                 />
                 {name === "password" && (
                   <Button
@@ -78,6 +96,28 @@ export function Login({ target }: { target: string }) {
           )}
         </form.Field>
       ))}
+      {challenge && (
+        <label>
+          {t("security.challenge")}
+          <input
+            id="factor-code"
+            autoComplete="one-time-code"
+            autoFocus
+            required
+            maxLength={40}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+        </label>
+      )}
+      <label className="remember-choice">
+        <input
+          type="checkbox"
+          checked={remember}
+          onChange={(e) => setRemember(e.target.checked)}
+        />
+        {t("security.remember")}
+      </label>
       {error && <p role="alert">{error}</p>}
       <form.Subscribe selector={(s) => s.isSubmitting}>
         {(pending) => (

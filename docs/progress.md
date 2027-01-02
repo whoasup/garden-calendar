@@ -150,3 +150,70 @@ The following checks supplement the suites. Source inspection confirms the inten
 | K01.3, K03.3, K03.5, K04.3 | The Wiki checks empty results separately from a failed read. The shared editor validates notes, prompts on discard and returns to the article. Deletion and detail reads share one plant ID. | Exercise device Back during a dirty draft and verify behavior after another session deletes the plant. |
 | K02.5 | The server fetch uses no-store and throws on service failure. The localized error boundary exposes retry. The container drill checks API readiness with the database offline. | Induce an error only on the internal Wiki fetch and confirm the recovery view in both languages. |
 | Q02.2–Q02.4 | Benchmarks, catalogs, browser journeys, axe and hydration checks cover the release paths. | Repeat on the reference machine with assistive technology and the full manual locale matrix. |
+
+## s11 · Private accounts · first implementation increment
+
+The branch starts at planning commit 3d9be91. Only fresh databases are supported. All checks below use isolated local fixtures. Release acceptance remains open.
+
+| Scenarios | Executable evidence | Observed scope |
+|---|---|---|
+| ID01.1, ID01.2, ID02.1 | tests/integration/identity.test.ts and tests/bootstrap.mjs | Admission lookup failed before implementation. Concurrent setup and invite redemption each yielded one success. CLI tokens, localized entry, two distinct gardens and login exercised in Chromium. |
+| ID03.1, ID05.1 | tests/integration/identity.test.ts | Plant detail, journal, list count and delete denied to a nonmember administrator. A separate PostgreSQL 17 check with garden_migrate and garden_app showed one visible row as the member, zero without identity and zero updates and deletes as a nonmember. |
+| ID04.1, ID07.1 | tests/integration/identity.test.ts | Admin routes initially returned 404. Tests now cover unauthorized requests, creation, approval, session revocation, blocked login and all four policy branches. Policy changes use fixtures. |
+| ID06.1, ID06.3, ID06.4 | tests/integration/queue.test.ts | First test collection failed on missing queue modules. Rollback, retained intent after a failed enqueue, stable identifiers and scheduled time passed with a test adapter and pg-boss. No production worker or export handler yet. |
+| ID11.2 partial | tests/unit/clock.test.ts | Berlin spring transition initially returned 21:00 UTC instead of 22:00 UTC. Spring, fall and New York calendar cases pass. Personal preferences remain pending. |
+| QA11.1–QA11.6 partial | pnpm spec:check, lint, typecheck, test, test:integration, i18n:check, build and Chromium | 15 OpenSpec items, 17 unit tests, 8 integration tests and 168 keys per language passed. Existing 500-plant benchmark p95 measured 101.1 ms list and 79.3 ms search. This fixture does not establish the reference load targets. |
+
+Remaining work includes ID06.2, ID07.2–ID07.3, ID08–ID13 and all release gates. Complete invitation and administration UI, account limits, provider integration, factor enrollment, device controls, recovery, profile settings, audit, diagnostics and lifecycle workers. Firefox and WebKit installation returned HTTP 403 from Playwright distribution hosts. CI, the independent accessibility audit, restore drill and reference workload have no acceptance results for s11 yet.
+
+The full Chromium project passed 14 of 14 tests on the rebuilt application, including the registration switch that previously timed out. The separate bootstrap run replayed migrations, restarted the API after setup, checked that setup stayed closed with one administrator and garden, then created the second account by invitation. Its private Wiki HTML included a unique plant name only for the member. The final identity test also verified expired invitation rejection, rollback of locked writes, cleared identity on a one-connection pool and denied writes under a restricted role.
+
+### S11 second increment — account security (review pending)
+
+| Scenario | Evidence | Result |
+| --- | --- | --- |
+| ID09.1–ID09.3 partial, ID14.1–ID14.3 | tests/integration/security.test.ts | Initially missing device and factor endpoints. Verified session ownership, 24-hour and 30-day lifetimes, revocation, encrypted session-bound enrollment, expiry, password checks, replay rejection, code replacement and concurrent single use. |
+| ID10.1, ID10.3 partial | tests/integration/security.test.ts | Initially missing recovery module. Verified expired and concurrent links, session invalidation, retention of active TOTP and operator factor reset. |
+| ID09, ID14 | tests/e2e/security.spec.ts | The missing Security link initially timed out. Chromium now exercises enrollment, one-time backup login, global sign-out and the signed-out redirect in English and Russian. |
+
+The operator issues a 30-minute link in a trusted terminal. Store the TOTP key separately from the database. SMTP delivery, account administration UI, OIDC, private profiles, broader recent-confirmation coverage and the release gates remain open. Firefox and WebKit installers returned HTTP 403 in this environment.
+
+ID10.1 failed at fragment removal before the reset form existed. On the production build tests/e2e/reset.spec.ts now verifies removal, password replacement and sign-in. The full Chromium project passed 16/16. The strict spec check passed 15 items. Lint, typecheck, build, 214 message keys per locale and 17 unit tests passed. The integration suite passed 11 tests and the subsequent security-only run passed all four including a new enrollment-expiry case.
+
+The isolated bootstrap run passed ID01.1 and ID02.1 after replaying migrations through 016. Reviewed desktop and mobile screenshots with disposable credentials.
+
+### S11 third increment — private profiles (review pending)
+
+ID11.1 tests/integration/security.test.ts initially failed at GET /profile. Two disposable accounts now demonstrate hidden defaults, explicit discovery, strict field projection, no arbitrary account update, exact lookup and withdrawal. A second failing assertion exposed the full creation time when sharing the join date. PostgreSQL now truncates the timestamp to midnight UTC and all five security tests passed on rerun.
+
+The full integration run passed 13 tests. The production build, lint, typecheck, 17 unit tests, 235 keys per language and all 15 strict OpenSpec checks passed. The API was recompiled after the UTC change. The original Chromium test timed out waiting for the Profile link.
+
+Private email, invitations, activity controls and ID11.2 preferences remain open. Lookup is authenticated, exact and confined to this instance. Existing profiles start hidden.
+
+Chromium passed 17/17 including profile preview, persistence, lookup and a 360px overflow check. Firefox and WebKit remain unverified.
+
+### S11 fourth increment — device preferences (review pending)
+
+ID11.2 initially returned 404 on PATCH /preferences and Chromium timed out waiting for the locale selector. The integration test now exercises two active sessions, invalid zone rejection, partial updates and unchanged garden dates. A second run verified account isolation and rejected a submitted login. The clock test uses 22:05 UTC when Honolulu and Moscow have different dates. Date formatting retains the Moscow garden day.
+
+Production build, lint, typecheck, message checks, 18 unit and 14 integration tests passed. Native browser date controls use local browser conventions. First weekday is persisted for future calendar views. Activity, email and invitation privacy remain open under 7.2.
+
+The first full Chromium run exposed a shared fixture dependency. The calendar test saved Russian for the common owner and unrelated cases expected English. The calendar test now uses a disposable invited account, and the test harness clears owner preferences in garden_test before each run. Chromium confirmed persistence of all six options across independent authenticated contexts on focus. Captured desktop and mobile review media using separate disposable sessions.
+
+Chromium passed 17 of 18 in the full rerun. The Wiki scenario switched to Russian and then assumed a typed English URL reset the saved account language. Updated the test to switch back via the header. Its isolated rerun passed, including the server-rendered routes without JavaScript. Firefox and WebKit remain unverified.
+
+### S11 fifth increment — server administration (review pending)
+
+ID04.1 and ID12.1 started with 404 on admin account listing and a Chromium timeout on the missing profile link. The integration test now verifies denial for members, session termination, rejection of stale sessions and concurrent self-demotion versus blocking. One transaction commits, one returns conflict and one active administrator remains. The UI omits self-actions. The browser checks account creation, filtering, grant, revoke, block, unblock and 360px layout.
+
+ID07.1, ID07.2, ID07.3 and ID12.2 partial. Verified mode updates, rejection, refusal of revoked codes and redaction of secrets in the administrative snapshot. Application messaging, reasons for rejection, email binding, SMTP tests, health diagnostics, limits and alerts remain open. The panel uses a 15-minute sign-in window, shows the latest 20 administrative events and searches the loaded account list.
+
+Production build, strict OpenSpec validation, lint, typechecking, 18 unit and 15 integration tests passed. The new confirmation message required action and login samples in the translation test. All 295 keys per locale passed after adding these samples.
+
+The complete Chromium project passed 19/19 on the production build, including the previously adjusted language preference cases. Firefox and WebKit remain unverified.
+
+### S11 delivery checkpoint — CI isolation
+
+QA11.4 and QA11.6 partial. In the previous shared database, Wiki left the owner with English and Latte preferences. Replaying that state in a fresh browser redirected the Russian profile to English and removed the Russian administration link. The normal local suite now resets fixtures between engines. GitHub provisions a separate PostgreSQL service per browser and reports all three results even if one fails. Only Chromium runs the benchmark, bootstrap and shared code checks. Browser failure reports contain synthetic test data and expire after two days. Do not use real credentials in these tests.
+
+This checkpoint delivers reviewed increments without closing S11. Keep unfinished tasks and acceptance gates open.
