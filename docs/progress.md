@@ -231,3 +231,10 @@ Local Chromium completed all 19 scenarios against the production build. Firefox 
 QA11.4 PR 2. GitHub annotations showed edge.spec.ts failing during sign-out in Chromium and WebKit, then Wiki inheriting the abandoned plant. Disable sign-out until hydration, prevent a late session-expiry response from superseding explicit logout and give the concurrent session test a dedicated invited member. The A04 regression check exercises both navigation requests.
 
 Firefox C01 timed out waiting for the plant editor after sign-in. Both Add plant buttons now wait for client mount before accepting clicks. Keep the existing editor assertion and timeout.
+
+### S11 · ID12.2 · administrator diagnostics
+
+- Server settings merged in PR #2 at d51c11f after both browser matrices and both container jobs passed.
+- Started with a failing diagnostics request (404) and a missing panel in Chromium. Added administrator-only process, database, storage and account metrics. Verified a second automatic request on the visible page and a change from 4/5 to 5/5 active accounts after approval and manual refresh.
+- Added explicit SMTP verification with a recent administrator session, audit event and operator-mounted configuration. A loopback TLS relay verified trusted login, rejected credentials and untrusted certificates with no message submission. A plaintext relay refusing STARTTLS received no credentials. External providers and delivery remain untested.
+- Passed lint, typecheck, 19 unit tests, 17 PostgreSQL integration tests, 19 Chromium scenarios, localization, spec checks and production build. The optional Compose overlay was checked with Compose config. The disk metric covers only the API working filesystem.

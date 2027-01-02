@@ -63,3 +63,9 @@ All admin writes recheck privileges and require a live session created within 15
 ### Instance settings
 
 GET /api/v1/admin/accounts includes settings for the name, default time zone for new gardens and account limit. POST /api/v1/admin/settings requires a recently authenticated administrator and replaces these three values. A null limit means unlimited. All accounts including administrators, pending applications and blocked users count toward the limit. Unredeemed invitations do not reserve a slot. A limit below current usage or an attempt to create another account at capacity returns 409 ACCOUNT_LIMIT. Existing gardens retain their own zone.
+
+### Diagnostics
+
+GET /api/v1/admin/diagnostics requires an active administrator. The tab refreshes every 30 seconds while visible. Metrics describe one API process, its working filesystem, the current PostgreSQL database and the duration of a single metrics query. The free space warning below 10% does not measure the PostgreSQL volume. Database outages can prevent authentication and appear as unavailable data. The readiness endpoint remains separate.
+
+POST /api/v1/admin/smtp/verify accepts only an empty JSON object. A recent administrator session is required. The operator sets the destination in a mounted secret. Only fixed result codes return to the browser. The audit records who initiated verification without connection details or mail content.
