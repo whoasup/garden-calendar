@@ -211,3 +211,9 @@ ID07.1, ID07.2, ID07.3 and ID12.2 partial. Verified mode updates, rejection, ref
 Production build, strict OpenSpec validation, lint, typechecking, 18 unit and 15 integration tests passed. The new confirmation message required action and login samples in the translation test. All 295 keys per locale passed after adding these samples.
 
 The complete Chromium project passed 19/19 on the production build, including the previously adjusted language preference cases. Firefox and WebKit remain unverified.
+
+### S11 delivery checkpoint — CI isolation
+
+QA11.4 and QA11.6 partial. In the previous shared database, Wiki left the owner with English and Latte preferences. Replaying that state in a fresh browser redirected the Russian profile to English and removed the Russian administration link. The normal local suite now resets fixtures between engines. GitHub provisions a separate PostgreSQL service per browser and reports all three results even if one fails. Only Chromium runs the benchmark, bootstrap and shared code checks. Browser failure reports contain synthetic test data and expire after two days. Do not use real credentials in these tests.
+
+This checkpoint delivers reviewed increments without closing S11. Keep unfinished tasks and acceptance gates open.

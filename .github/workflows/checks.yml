@@ -4,6 +4,11 @@ permissions:
   contents: read
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -22,11 +27,28 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm spec:check && pnpm lint && pnpm typecheck && pnpm test
-      - run: pnpm db:migrate && pnpm db:seed && pnpm test:integration && pnpm i18n:check && pnpm build
-      - run: pnpm exec playwright install --with-deps chromium webkit firefox
-      - run: node tests/bootstrap.mjs
-      - run: node tests/reset.mjs && node tests/bench.mjs && pnpm test:e2e
+      - if: matrix.browser == 'chromium'
+        run: pnpm spec:check && pnpm lint && pnpm typecheck && pnpm test
+      - run: pnpm db:migrate && pnpm db:seed
+      - if: matrix.browser == 'chromium'
+        run: pnpm test:integration && pnpm i18n:check
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - if: matrix.browser == 'chromium'
+        run: node tests/bootstrap.mjs
+      - if: matrix.browser == 'chromium'
+        run: node tests/reset.mjs && node tests/bench.mjs
+      - name: Browser tests
+        run: pnpm test:e2e --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-${{ matrix.browser }}-${{ github.run_attempt }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 2
+          if-no-files-found: ignore
   containers:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -38,3 +60,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: bash tests/containers.sh
+      - name: Service status on failure
+        if: failure()
+        run: docker ps -a --format 'table {{.Names}}\t{{.Status}}'

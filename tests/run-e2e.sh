@@ -23,4 +23,12 @@ for try in {1..30}; do
  if curl -fs http://127.0.0.1:3000/api/v1/health/ready && curl -fs http://127.0.0.1:3000/en >/dev/null; then break; fi
  sleep 1
 done
-pnpm exec playwright test "$@"
+# A full local run must start each engine with the same clean owner state.
+if (( $# )); then
+  pnpm exec playwright test "$@"
+else
+  for browser in chromium webkit firefox; do
+    node tests/reset.mjs
+    pnpm exec playwright test --project="$browser"
+  done
+fi
