@@ -3,9 +3,8 @@ import { useState, useEffect } from "react";
 import { useForm } from "@tanstack/react-form";
 import { useTranslations, useLocale } from "next-intl";
 import { Eye, EyeOff, LogOut, ArrowRight } from "lucide-react";
-import { z } from "zod";
 import { session, credentials } from "@contracts";
-import { api, ApiError, leave, reason } from "@/lib/client";
+import { api, ApiError, signOut, reason } from "@/lib/client";
 import { Button } from "./ui/button";
 export function Login({ target }: { target: string }) {
   const [hydrated, ready] = useState(false);
@@ -132,8 +131,10 @@ export function Login({ target }: { target: string }) {
 }
 export function Logout() {
   const t = useTranslations(),
-    [failed, fail] = useState(false);
+    [failed, fail] = useState(false),
+    [ready, setReady] = useState(false);
   useEffect(() => {
+    setReady(true);
     const ch =
       "BroadcastChannel" in window
         ? new BroadcastChannel("garden-session")
@@ -158,8 +159,8 @@ export function Logout() {
   }, []);
   async function exit() {
     try {
-      await api("/auth/logout", z.undefined(), "POST");
-      leave();
+      setReady(false);
+      await signOut();
     } catch {
       fail(true);
     }
@@ -173,6 +174,7 @@ export function Logout() {
     <Button
       variant="ghost"
       size="icon"
+      disabled={!ready}
       aria-label={t("nav.logout")}
       onClick={exit}
     >

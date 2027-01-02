@@ -227,3 +227,5 @@ ID15.1 and ID15.2. The integration test initially returned 404 for updating serv
 [Post-merge CI](https://github.com/whoasup/garden-calendar/actions/runs/53258439463) passed on master. On s11-server-settings the production build, typecheck, lint, OpenSpec checks, 303 translated keys, 18 unit tests, 16 integration tests and the mobile-width administrator save/reload scenario passed.
 
 Local Chromium completed all 19 scenarios against the production build. Firefox and WebKit passed on master and have not yet run against the settings branch.
+
+QA11.4 PR 2. GitHub annotations showed edge.spec.ts failing during sign-out in Chromium and WebKit, then Wiki inheriting the abandoned plant. Disable sign-out until hydration, prevent a late session-expiry response from superseding explicit logout and give the concurrent session test a dedicated invited member. The A04 regression check exercises both navigation requests.

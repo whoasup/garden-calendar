@@ -1,3 +1,4 @@
+import { newMember } from "./member";
 import { test, expect } from "@playwright/test";
 test("Language fallback, private deep links and no-script marketing", async ({
   browser,
@@ -48,14 +49,12 @@ test("Parallel sessions, stale editor and logout isolation", async ({
   baseURL,
 }) => {
   const other = await browser.newContext({ baseURL });
-  const headers = { Origin: process.env.APP_ORIGIN!, "X-Plant-Request": "1" };
-  for (const ctx of [page.context(), other]) {
-    const login = await ctx.request.post("/api/v1/auth/login", {
-      headers,
-      data: { login: "owner", password: process.env.TEST_PASS },
-    });
-    expect(login.status()).toBe(200);
-  }
+  const { login, password, headers } = await newMember(page, baseURL!);
+  const response = await other.request.post("/api/v1/auth/login", {
+    headers,
+    data: { login, password },
+  });
+  expect(response.status()).toBe(200);
   const result = await other.request.post("/api/v1/plants", {
     headers,
     data: {
