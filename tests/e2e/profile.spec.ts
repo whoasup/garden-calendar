@@ -21,6 +21,11 @@ test("ID11.1 privacy preview and local lookup", async ({ page, baseURL }) => {
   await page.goto("/ru/dashboard");
   await page.getByRole("link", { name: "Профиль", exact: true }).click();
   await expect(page.getByText("Профиль скрыт")).toBeVisible();
+  await page.getByRole("button", { name: "Подготовить экспорт" }).click();
+  await expect(page.getByRole("link", { name: "Скачать JSON" })).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(page.getByRole("link", { name: "Скачать CSV" })).toBeVisible();
   await page.getByLabel("Имя в профиле").fill("Ирина");
   await page.getByLabel("О себе", { exact: true }).fill("Мой сад");
   await page.getByLabel("Разрешить поиск по логину").check();
@@ -33,6 +38,14 @@ test("ID11.1 privacy preview and local lookup", async ({ page, baseURL }) => {
   await expect(page.locator("#result")).toContainText("Ирина");
   await expect(page.locator("#result")).not.toContainText("Мой сад");
   await page.setViewportSize({ width: 360, height: 800 });
+  const link = page.getByRole("link", { name: "Скачать CSV" });
+  const action = (await page
+    .getByRole("button", { name: "Подготовить экспорт" })
+    .boundingBox())!;
+  expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(
+    action.y + action.height,
+  );
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);

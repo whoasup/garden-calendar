@@ -65,3 +65,7 @@
 ## 12. Dispatch foundation
 - [x] 12.1 ID06.1 ID06.4 Test rollback, concurrent dispatch, retry delay and stable identifiers on lost acknowledgement.
 - [x] 12.2 ID06.3 Exercise the same reference-only dispatch contract with a test queue and pg-boss.
+
+## 13. Personal export
+- [x] 13.1 ID06.2 Restart a queue consumer after snapshot commit and before acknowledgement. Verify one unchanged result.
+- [x] 13.2 ID13.1 Verify versioned JSON and CSV, private downloads, expiry, active account checks and the profile action.

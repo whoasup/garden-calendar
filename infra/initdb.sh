@@ -7,6 +7,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'S
 \getenv password_r RUNTIME_PASS
 CREATE ROLE garden_migrate LOGIN PASSWORD :'password_m';
 CREATE ROLE garden_app LOGIN PASSWORD :'password_r';
+CREATE SCHEMA garden_jobs AUTHORIZATION garden_app;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT USAGE,CREATE ON SCHEMA public TO garden_migrate;
 GRANT USAGE ON SCHEMA public TO garden_app;

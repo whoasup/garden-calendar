@@ -39,7 +39,7 @@ stack up -d --wait db
 stack run --no-deps --rm -T migrate
 stack run --no-deps --rm -T api node dist/apps/api/cli.js seed
 printf '%s\n' "$TEST_PASS" | stack run --no-deps --rm -T api node dist/apps/api/cli.js create
-stack up -d --wait api web caddy
+stack up -d --wait api web caddy worker
 ready
 export RECOVERY_CHECK=1
 stack stop db
@@ -48,7 +48,7 @@ curl -kfsS "$APP_ORIGIN/api/v1/health/live"
 stack up -d --wait db
 curl -kfsS --retry 10 --retry-all-errors "$APP_ORIGIN/api/v1/health/ready"
 stack down
-stack up -d --wait api web caddy
+stack up -d --wait api web caddy worker
 ready
 infra/backup.sh
 stack down
@@ -58,6 +58,6 @@ infra/restore.sh "$BACKUP_DIR"/garden-*.cms
 echo 'CREATE TABLE rollback_probe(x int); SELECT 1/0;' >"$RUNNER_TEMP/fail.sql"
 if restore_stack run --no-deps --rm -T -v "$RUNNER_TEMP/fail.sql:/app/apps/api/db/999.sql:ro" migrate; then exit 1; fi
 [[ "$(restore_stack exec -T db psql -U garden_admin -d garden -Atc "SELECT to_regclass('public.rollback_probe') IS NULL")" = t ]]
-restore_stack up -d --wait api web caddy
+restore_stack up -d --wait api web caddy worker
 ready
 docker image inspect garden-api:local garden-web:local postgres:17-bookworm caddy:2-alpine --format '{{json .RepoTags}} {{.Id}} {{json .RepoDigests}}'

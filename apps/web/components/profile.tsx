@@ -1,4 +1,5 @@
 "use client";
+import { PersonalExport } from "./personal-export";
 import { PreferencesPanel, usePreferences } from "./preferences";
 import { calendarLabel } from "@contracts";
 import { useState } from "react";
@@ -204,6 +205,7 @@ export function Profile({ initial }: { initial: z.infer<typeof profile> }) {
         </div>
       </div>
       <PreferencesPanel />
+      <PersonalExport login={initial.login} />
     </main>
   );
 }

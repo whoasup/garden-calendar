@@ -14,5 +14,7 @@ sql() { db psql -XqAt -v ON_ERROR_STOP=1 -U garden_admin -d garden -c "$1"; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 openssl cms -decrypt -binary -inform DER -in "$file" -recip "$BACKUP_CERT" -inkey "$BACKUP_KEY" -out "$work/db.dump"
+sql "DROP SCHEMA IF EXISTS garden_jobs RESTRICT"
 db pg_restore -U garden_admin -d garden --exit-on-error --single-transaction <"$work/db.dump"
+sql "CREATE SCHEMA IF NOT EXISTS garden_jobs AUTHORIZATION garden_app"
 sql "TRUNCATE sessions; SELECT count(*) FROM plants; SELECT count(*) FROM waterings"

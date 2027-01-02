@@ -4,7 +4,8 @@
   "private": true,
   "packageManager": "pnpm@10.34.10",
   "scripts": {
-    "dev": "concurrently -k 'pnpm dev:api' 'pnpm dev:web'",
+    "dev": "concurrently -k 'pnpm dev:api' 'pnpm dev:web' 'pnpm dev:worker'",
+    "dev:worker": "node --watch --import tsx apps/api/worker.ts",
     "dev:api": "node --watch --import tsx apps/api/main.ts",
     "dev:web": "next dev apps/web --webpack",
     "build": "tsc -p apps/api && next build apps/web --webpack",

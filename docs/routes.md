@@ -69,3 +69,6 @@ GET /api/v1/admin/accounts includes settings for the name, default time zone for
 GET /api/v1/admin/diagnostics requires an active administrator. The tab refreshes every 30 seconds while visible. Metrics describe one API process, its working filesystem, the current PostgreSQL database and the duration of a single metrics query. The free space warning below 10% does not measure the PostgreSQL volume. Database outages can prevent authentication and appear as unavailable data. The readiness endpoint remains separate.
 
 POST /api/v1/admin/smtp/verify accepts only an empty JSON object. A recent administrator session is required. The operator sets the destination in a mounted secret. Only fixed result codes return to the browser. The audit records who initiated verification without connection details or mail content.
+
+### Personal data export
+The profile panel reads GET /api/v1/exports and requests generation with POST /api/v1/exports and an empty object. One pending request per account is reused. A new request replaces the previous completed snapshot. GET /api/v1/exports/{id}/{format} serves a private JSON or CSV attachment for the active requester for 24 hours after completion. A missing, expired or foreign ID returns 404. No public links are issued.

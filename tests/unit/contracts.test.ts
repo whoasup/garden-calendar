@@ -2,6 +2,7 @@ import { test, expect } from "vitest";
 import parser from "@apidevtools/swagger-parser";
 import {
   plant,
+  exportStatus,
   logResult,
   session,
   history,
@@ -16,6 +17,7 @@ test("OpenAPI operations and response keys stay aligned", async () => {
   )!;
   for (const [name, contract] of Object.entries({
     Plant: plant,
+    ExportStatus: exportStatus.unwrap(),
     LogResult: logResult,
     Session: session,
     History: history,
@@ -31,7 +33,7 @@ test("OpenAPI operations and response keys stay aligned", async () => {
   }
   expect(
     Object.values(spec.paths!).flatMap((v) => Object.keys(v!)).length,
-  ).toBe(36);
+  ).toBe(39);
   const valid = {
     id: "1689462c-f6b0-4a1c-9192-d5bafa6b7aa6",
     name: "A",

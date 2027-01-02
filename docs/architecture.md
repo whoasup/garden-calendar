@@ -97,3 +97,9 @@ Domain transactions insert a reference into job_outbox. The relay selects one el
 After a send error, the relay commits a delay of 5, 10, 20, 40, 80, 160 and then 300 seconds for each subsequent attempt before surfacing the error to its caller. This keeps other rows eligible. There is no expiry for undelivered intent. Monitor pending rows and their age when enabling the worker. The queue's four execution retries are separate from dispatch retries.
 
 Only a confirmed send removes the row. Losing the database commit after a successful send can cause redelivery. The PostgreSQL adapter accepts a duplicate only when the stored job matches the identifier, kind, resource reference and scheduled time. Workers must still make their own results idempotent and recheck authorization because old queue records may expire.
+
+### Personal export v1
+
+The API commits personal_exports and the export outbox record together with a shared UUID. The consumer processes one job per batch. It locks a pending request, checks active ownership and sets the transaction actor for row-level security. A single SQL statement captures allowlisted fields. Until garden roles exist only sole-member gardens qualify. Completed, replaced and deleted requests cannot be rebuilt on redelivery.
+
+JSON v1 includes profile, preferences, gardens, plants (including Wiki notes) and waterings. CSV uses version, collection, zero-based record number, field path and value. Quoted cells double embedded quotes. Formula-like cells receive a leading apostrophe. Use JSON for exact values and types. Each download checks the active account, request ID and expiration. Both output formats are materialized in memory. Large export performance is still subject to QA11.3.
