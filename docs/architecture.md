@@ -89,3 +89,11 @@ Return stable codes for 400 INVALID_INPUT, 401 UNAUTHORIZED, 403 FORBIDDEN, 404 
 ## s11 private gardens
 
 Fresh databases use one instance row and distinct account identities. Each active account gets a private garden and a membership. Session lookup supplies the actor. Every collection query uses an explicit garden predicate and transaction-local actor context for RLS. The migration role owns policies. The production API role must never own tables or bypass RLS.
+
+### S11 dispatch retries (ID06)
+
+Domain transactions insert a reference into job_outbox. The relay selects one eligible row using FOR UPDATE SKIP LOCKED. The available_at column is the earliest time the worker can execute the job. It stays fixed across attempts and the queue may receive the job in advance. The retry_at column is the earliest time the relay can try delivery again.
+
+After a send error, the relay commits a delay of 5, 10, 20, 40, 80, 160 and then 300 seconds for each subsequent attempt before surfacing the error to its caller. This keeps other rows eligible. There is no expiry for undelivered intent. Monitor pending rows and their age when enabling the worker. The queue's four execution retries are separate from dispatch retries.
+
+Only a confirmed send removes the row. Losing the database commit after a successful send can cause redelivery. The PostgreSQL adapter accepts a duplicate only when the stored job matches the identifier, kind, resource reference and scheduled time. Workers must still make their own results idempotent and recheck authorization because old queue records may expire.
