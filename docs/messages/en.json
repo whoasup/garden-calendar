@@ -196,7 +196,8 @@
     "pending": "Request submitted. Wait for administrator approval.",
     "created": "Account created. Sign in to continue.",
     "invalid": "Check your details and token.",
-    "hint": "Use 3–64 lowercase Latin letters, digits, dots, underscores or hyphens for your username and at least 15 characters for your password."
+    "hint": "Use 3–64 lowercase Latin letters, digits, dots, underscores or hyphens for your username and at least 15 characters for your password.",
+    "full": "This server has reached its account limit."
   },
   "security": {
     "heading": "Account security",
@@ -330,6 +331,13 @@
     "error": "Action failed. Refresh the list.",
     "saved": "Done",
     "retry": "Refresh",
-    "unknown": "Deleted account"
+    "unknown": "Deleted account",
+    "settings": "Server settings",
+    "zone": "Time zone for new gardens",
+    "limit": "Account limit",
+    "unlimited": "Unlimited",
+    "used": "Accounts in use: {count}. Pending and blocked accounts count toward the limit. Leave blank for unlimited access.",
+    "saveSettings": "Save settings",
+    "capacity": "The limit must cover all existing accounts. Increase it to add accounts."
   }
 }

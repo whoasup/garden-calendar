@@ -254,3 +254,17 @@ The system SHALL keep session credentials private and require fresh proof of ide
 
 - **WHEN** a user signs in normally or selects remember me and later signs out everywhere
 - **THEN** expiry is initially 24 hours or 30 days respectively and all of that user's sessions become invalid immediately after revocation
+
+### Requirement: ID15 Server settings and capacity
+
+An active administrator with recent authentication SHALL configure the instance name, default garden zone and optional account limit. Existing gardens keep their zones. All accounts, including blocked and pending accounts, count toward capacity. Administrators can clear the limit. Changes are audited.
+
+#### Scenario: ID15.1 Last slot
+
+- **WHEN** two valid registrations compete for one remaining slot
+- **THEN** exactly one succeeds, the other has no account or garden, and a failed attempt preserves its invitation
+
+#### Scenario: ID15.2 Instance settings
+
+- **WHEN** an administrator changes the defaults
+- **THEN** new gardens inherit the saved zone, existing gardens keep their local dates and a limit below the current population is refused

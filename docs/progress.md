@@ -217,3 +217,17 @@ The complete Chromium project passed 19/19 on the production build, including th
 QA11.4 and QA11.6 partial. In the previous shared database, Wiki left the owner with English and Latte preferences. Replaying that state in a fresh browser redirected the Russian profile to English and removed the Russian administration link. The normal local suite now resets fixtures between engines. GitHub provisions a separate PostgreSQL service per browser and reports all three results even if one fails. Only Chromium runs the benchmark, bootstrap and shared code checks. Browser failure reports contain synthetic test data and expire after two days. Do not use real credentials in these tests.
 
 This checkpoint delivers reviewed increments without closing S11. Keep unfinished tasks and acceptance gates open.
+
+### S11 incremental delivery and server settings
+
+QA11.4 and QA11.6 checkpoint. [PR 1](https://github.com/whoasup/garden-calendar/pull/1) merged as 2cb7ef9 after all eight push and pull request checks passed. Chromium, WebKit and Firefox used separate PostgreSQL services. Both container jobs exercised clean installation, restart, backup and restore. The local Wiki then administration replay also passed after resetting owner preferences. S11 remains open.
+
+ID15.1 and ID15.2. The integration test initially returned 404 for updating server settings. The Chromium test could not locate the server name input. Concurrent invitation redemption now allocates only the last available slot. The losing token remains valid after lifting the limit. Verified the original Moscow garden and new Tokyo garden, rejection of unauthorized changes, direct account creation at capacity, refusal to lower the cap below usage and audit records.
+
+[Post-merge CI](https://github.com/whoasup/garden-calendar/actions/runs/53258439463) passed on master. On s11-server-settings the production build, typecheck, lint, OpenSpec checks, 303 translated keys, 18 unit tests, 16 integration tests and the mobile-width administrator save/reload scenario passed.
+
+Local Chromium completed all 19 scenarios against the production build. Firefox and WebKit passed on master and have not yet run against the settings branch.
+
+QA11.4 PR 2. GitHub annotations showed edge.spec.ts failing during sign-out in Chromium and WebKit, then Wiki inheriting the abandoned plant. Disable sign-out until hydration, prevent a late session-expiry response from superseding explicit logout and give the concurrent session test a dedicated invited member. The A04 regression check exercises both navigation requests.
+
+Firefox C01 timed out waiting for the plant editor after sign-in. Both Add plant buttons now wait for client mount before accepting clicks. Keep the existing editor assertion and timeout.

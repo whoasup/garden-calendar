@@ -16,6 +16,7 @@ export function Admin({ login }: { login: string }) {
     queryKey: ["admin"],
     queryFn: () => api("/admin/accounts", adminOverview),
   });
+  const [editing, setEditing] = useState(false);
   const [q, search] = useState(""),
     [filter, select] = useState("all"),
     [mode, choose] = useState(""),
@@ -29,7 +30,7 @@ export function Admin({ login }: { login: string }) {
       : t("admin." + action);
   async function perform(
     path: string,
-    body: Record<string, string>,
+    body: Record<string, string | number | null>,
     action: string,
     target: string,
   ) {
@@ -60,11 +61,13 @@ export function Admin({ login }: { login: string }) {
     } catch (err) {
       report(
         t(
-          err instanceof ApiError && err.status === 403
-            ? "admin.fresh"
-            : err instanceof ApiError && err.status === 409
-              ? "admin.conflict"
-              : "admin.error",
+          err instanceof ApiError && err.code === "ACCOUNT_LIMIT"
+            ? "admin.capacity"
+            : err instanceof ApiError && err.status === 403
+              ? "admin.fresh"
+              : err instanceof ApiError && err.status === 409
+                ? "admin.conflict"
+                : "admin.error",
         ),
       );
       return false;
@@ -182,6 +185,89 @@ export function Admin({ login }: { login: string }) {
             </section>
           </div>
           <div className="stack">
+            <form
+              className="panel stack"
+              key={JSON.stringify(data.settings)}
+              data-dirty={editing}
+              onChange={() => setEditing(true)}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const values = new FormData(e.currentTarget);
+                const name = String(values.get("name")).trim();
+                if (!name) return;
+                if (
+                  await perform(
+                    "settings",
+                    {
+                      name,
+                      timeZone: String(values.get("zone")),
+                      accountLimit: values.get("limit")
+                        ? Number(values.get("limit"))
+                        : null,
+                    },
+                    "settings",
+                    name,
+                  )
+                )
+                  setEditing(false);
+              }}
+            >
+              <div className="row">
+                <Settings />
+                <h2>{label("settings")}</h2>
+              </div>
+              <label>
+                {t("entry.name")}
+                <input
+                  id="server-name"
+                  name="name"
+                  required
+                  maxLength={80}
+                  pattern=".*\S.*"
+                  defaultValue={data.settings.name}
+                />
+              </label>
+              <label>
+                {label("zone")}
+                <select
+                  id="server-zone"
+                  name="zone"
+                  defaultValue={data.settings.timeZone}
+                >
+                  {Array.from(
+                    new Set([
+                      "UTC",
+                      ...Intl.supportedValuesOf("timeZone"),
+                      data.settings.timeZone,
+                    ]),
+                  ).map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone.replaceAll("_", " ")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {label("limit")}
+                <input
+                  type="number"
+                  name="limit"
+                  id="server-limit"
+                  min={data.accounts.length}
+                  max={2147483647}
+                  placeholder={label("unlimited")}
+                  defaultValue={data.settings.accountLimit ?? ""}
+                />
+              </label>
+              <small>{t("admin.used", { count: data.accounts.length })}</small>
+              <Button
+                id="server-save"
+                type="submit"
+                disabled={busy || !editing}
+              >
+                {label("saveSettings")}
+              </Button>
+            </form>
             <section className="panel stack">
               <div className="row">
                 <Settings />

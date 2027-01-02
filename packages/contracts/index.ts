@@ -239,7 +239,11 @@ export function calendarLabel(iso: string, format: Preferences["dateFormat"]) {
   if (format === "dmy") return [day, month, year].join(".");
   if (format === "mdy") return [month, day, year].join("/");
 }
+export const serverSettings = setup
+  .pick({ name: true, timeZone: true })
+  .extend({ accountLimit: z.int().positive().max(2147483647).nullable() });
 export const adminOverview = z.strictObject({
+  settings: serverSettings,
   mode: registration,
   accounts: z.array(
     z.strictObject({

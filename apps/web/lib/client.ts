@@ -9,7 +9,25 @@ export class ApiError extends Error {
     super(code);
   }
 }
+// A late 401 from a background refresh must not override explicit logout.
+let signingOut = false;
+export async function signOut() {
+  if (signingOut) return;
+  signingOut = true;
+  try {
+    await api("/auth/logout", z.undefined(), "POST");
+    leave();
+  } catch (error) {
+    signingOut = false;
+    if (error instanceof ApiError && error.status === 401) {
+      leave();
+      return;
+    }
+    throw error;
+  }
+}
 export function leave(expired = false) {
+  if (expired && signingOut) return;
   const l = document.documentElement.lang;
   const path = location.pathname.slice(3);
   document.body.style.visibility = "hidden";

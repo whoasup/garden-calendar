@@ -82,6 +82,15 @@ export async function createAccount(
   admin: boolean,
   pending: boolean,
 ) {
+  // Serialize admissions with policy and capacity changes. Count after acquiring the lock.
+  const limit = (await c.query("SELECT account_limit FROM instance FOR UPDATE"))
+    .rows[0].account_limit;
+  if (
+    limit !== null &&
+    (await c.query("SELECT count(*) >= $1 AS full FROM owner", [limit])).rows[0]
+      .full
+  )
+    throw new Failure(409, "ACCOUNT_LIMIT");
   const id = (
     await c.query(
       "INSERT INTO owner(login,password_hash,admin,state) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING id",
@@ -265,7 +274,7 @@ export function auth(app: Express, db: Pool) {
     const status = await atomic(db, async (c) => {
       const mode = (
         await c.query(
-          "SELECT mode FROM instance WHERE name IS NOT NULL FOR SHARE",
+          "SELECT mode FROM instance WHERE name IS NOT NULL FOR UPDATE",
         )
       ).rows[0]?.mode;
       if (!mode || mode === "admin") throw new Failure(403, "FORBIDDEN");

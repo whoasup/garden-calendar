@@ -29,6 +29,7 @@ for (const k of Object.keys(en)) {
           days,
           name: "Plant",
           action: "Approve",
+          count: 2,
           login: "alice",
           seconds: 15,
           date: "2026-03-17",

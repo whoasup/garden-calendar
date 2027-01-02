@@ -47,6 +47,8 @@ export function Collection({ today, zone }: { today: string; zone: string }) {
     );
   const [error, report] = useState(""),
     [busy, wait] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const initialHistory = useRef(params.get("history"));
   const { data, isError, isPending, refetch } = useQuery({
     queryKey: ["plants", q, status],
@@ -133,7 +135,7 @@ export function Collection({ today, zone }: { today: string; zone: string }) {
             {zone === "Europe/Moscow" ? t("common.moscow") : zone}
           </p>
         </div>
-        <Button onClick={() => open({ kind: "add" })}>
+        <Button disabled={!mounted} onClick={() => open({ kind: "add" })}>
           <Plus />
           {t("plants.add")}
         </Button>
@@ -213,7 +215,7 @@ export function Collection({ today, zone }: { today: string; zone: string }) {
               </Button>
             )}
             {(!isFiltered || q) && (
-              <Button onClick={() => open({ kind: "add" })}>
+              <Button disabled={!mounted} onClick={() => open({ kind: "add" })}>
                 {t("plants.add")}
               </Button>
             )}

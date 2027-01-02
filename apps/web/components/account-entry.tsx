@@ -82,9 +82,11 @@ export function Entry({ target }: { target: string }) {
               edit(false);
             } catch (err) {
               notify(
-                err instanceof ApiError && err.status === 429
-                  ? "errors.RATE_LIMITED"
-                  : "entry.invalid",
+                err instanceof ApiError && err.code === "ACCOUNT_LIMIT"
+                  ? "entry.full"
+                  : err instanceof ApiError && err.status === 429
+                    ? "errors.RATE_LIMITED"
+                    : "entry.invalid",
               );
             } finally {
               wait(false);

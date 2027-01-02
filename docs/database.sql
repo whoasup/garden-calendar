@@ -166,3 +166,4 @@ ALTER TABLE owner ADD COLUMN profile_settings jsonb NOT NULL DEFAULT
  '{"displayName":"","bio":"","discoverable":false,"showName":false,"showBio":false,"showJoined":false}'::jsonb;
 ALTER TABLE owner ADD COLUMN preferences jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE invites ADD COLUMN id uuid UNIQUE NOT NULL DEFAULT gen_random_uuid();
+ALTER TABLE instance ADD COLUMN account_limit integer CHECK (account_limit > 0);
