@@ -229,3 +229,5 @@ ID15.1 and ID15.2. The integration test initially returned 404 for updating serv
 Local Chromium completed all 19 scenarios against the production build. Firefox and WebKit passed on master and have not yet run against the settings branch.
 
 QA11.4 PR 2. GitHub annotations showed edge.spec.ts failing during sign-out in Chromium and WebKit, then Wiki inheriting the abandoned plant. Disable sign-out until hydration, prevent a late session-expiry response from superseding explicit logout and give the concurrent session test a dedicated invited member. The A04 regression check exercises both navigation requests.
+
+Firefox C01 timed out waiting for the plant editor after sign-in. Both Add plant buttons now wait for client mount before accepting clicks. Keep the existing editor assertion and timeout.
