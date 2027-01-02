@@ -135,6 +135,23 @@ paths:
       operationId: manageInvitation
       responses:
         "200": {description: New one-time token or confirmation of revocation by invitation ID}
+  /admin/diagnostics:
+    get:
+      operationId: serverHealth
+      responses:
+        "200": {description: Aggregate account counts and current API and database metrics}
+        "403": {description: Administrator required}
+  /admin/smtp/verify:
+    post:
+      operationId: verifySmtp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+      responses:
+        "200": {description: SMTP configuration or TLS and authentication result without sending email}
+        "403": {description: Recent administrator session required}
   /admin/settings:
     post:
       operationId: updateServerSettings

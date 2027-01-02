@@ -135,3 +135,22 @@ For documented emergency recovery after loss of both the authenticator and all b
 ```bash
 docker compose -f compose.production.yaml exec -T api node dist/apps/api/cli.js reset-factor LOGIN --confirm
 ```
+
+## Optional SMTP verification
+
+The default stack has no mail network or credentials. To enable the connection check, create an operator-only file at `secrets/smtp.json`. Grant read access to the API container user (UID 1000) and keep the file outside source control and logs. Use an SMTP submission account with limited permissions. Example values are placeholders.
+
+```json
+{"host":"smtp.example.org","port":465,"security":"tls","user":"garden@example.org","password":"REPLACE_LOCALLY"}
+```
+
+Use `tls` for implicit TLS or `starttls` for mandatory STARTTLS, commonly on port 587. Both require a trusted certificate and TLS 1.2 or newer. Use the same project, environment and two Compose files on subsequent operations.
+
+```bash
+docker compose -f compose.production.yaml -f compose.smtp.yaml config --quiet
+docker compose -f compose.production.yaml -f compose.smtp.yaml up -d --wait api
+```
+
+The overlay adds outbound connectivity to the API via a dedicated network. Restrict outbound traffic to the intended mail provider at the host firewall. Rotate the secret by replacing the file and recreating the API container. For development, point SMTP_CONFIG_FILE at the private JSON file. Sign in as administrator within 15 minutes and use Profile → Server administration → Verify connection. The check authenticates without submitting a message. Delivery and email recovery are separate work. Do not put SMTP credentials into request bodies, screenshots or support reports.
+
+Run `node tests/smtp.mjs` after building to check TLS with a temporary local certificate and loopback relay. No external provider is needed.

@@ -1,0 +1,12 @@
+# Optional overlay for an operator-provided SMTP relay.
+services:
+  api:
+    environment:
+      SMTP_CONFIG_FILE: /run/secrets/smtp
+    secrets: [smtp]
+    networks: [mail]
+networks:
+  mail: {}
+secrets:
+  smtp:
+    file: ./secrets/smtp.json

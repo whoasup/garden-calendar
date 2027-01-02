@@ -56,3 +56,8 @@
 ## 10. Server capacity
 
 - [x] 10.1 ID15.1 ID15.2 Exercise last-slot concurrency, invitation rollback, access control and settings persistence.
+
+## 11. Operational checks
+
+- [x] 11.1 ID12.2 Test administrator-only metrics, storage scope, automatic refresh and redaction.
+- [x] 11.2 ID12.2 Verify TLS SMTP connection checks without sending mail. Reject untrusted destinations in request bodies and redact provider errors.

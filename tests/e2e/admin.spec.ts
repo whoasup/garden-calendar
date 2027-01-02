@@ -15,6 +15,10 @@ test("ID04 ID12 admin panel creates, grants, revokes and blocks", async ({
   ).toBe(true);
   await page.goto("/ru/profile");
   await page.getByRole("link", { name: "Управление сервером" }).click();
+  await expect(page.getByTestId("diagnostics")).toContainText("PostgreSQL");
+  await expect(page.getByTestId("diagnostics")).toContainText(
+    "SMTP не настроен",
+  );
   await page.locator("#new-login").fill(login);
   await page.locator("#new-secret").fill(randomUUID());
   await page.getByRole("button", { name: "Создать аккаунт" }).click();

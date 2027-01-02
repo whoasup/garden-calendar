@@ -33,6 +33,8 @@ jobs:
       - if: matrix.browser == 'chromium'
         run: pnpm test:integration && pnpm i18n:check
       - run: pnpm build
+      - if: matrix.browser == 'chromium'
+        run: node tests/smtp.mjs
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - if: matrix.browser == 'chromium'
         run: node tests/bootstrap.mjs

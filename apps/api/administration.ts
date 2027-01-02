@@ -1,3 +1,4 @@
+import { snapshot, verifyMail } from "./diagnostics";
 import type { Express } from "express";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
@@ -39,6 +40,26 @@ async function authorize(c: PoolClient, actor: string, hash: Buffer) {
 }
 export function administration(app: Express, db: Pool) {
   const route = "/api/v1/admin";
+  app.get(route + "/diagnostics", async (_, res) => {
+    const data = await atomic(db, async (c) => {
+      await requireAdmin(c, res.locals.actor);
+      return snapshot(c);
+    });
+    res.json(data);
+  });
+  app.post(route + "/smtp/verify", async (req, res) => {
+    z.strictObject({}).parse(req.body);
+    const actor = res.locals.actor;
+    await atomic(db, async (c) => {
+      await authorize(c, actor, res.locals.hash);
+      await c.query(
+        "INSERT INTO account_audit(actor,target,action) VALUES($1,$1,'smtpCheck')",
+        [actor],
+      );
+    });
+    // Release all database locks before contacting the configured relay.
+    res.json({ status: await verifyMail() });
+  });
   app.get(route + "/accounts", async (_, res) => {
     const data = await atomic(db, async (c) => {
       await requireAdmin(c, res.locals.actor);
@@ -59,7 +80,7 @@ export function administration(app: Express, db: Pool) {
       ).rows;
       const audit = (
         await c.query(
-          "SELECT a.login AS actor,t.login AS target,e.action,e.recorded_at AS at FROM account_audit e LEFT JOIN owner a ON a.id=e.actor LEFT JOIN owner t ON t.id=e.target WHERE e.action IN ('approve','reject','block','unblock','grant','revoke','terminate','create','invite','cancel','settings') OR e.action LIKE 'policy.%' ORDER BY e.recorded_at DESC LIMIT 20",
+          "SELECT a.login AS actor,t.login AS target,e.action,e.recorded_at AS at FROM account_audit e LEFT JOIN owner a ON a.id=e.actor LEFT JOIN owner t ON t.id=e.target WHERE e.action IN ('approve','reject','block','unblock','grant','revoke','terminate','create','invite','cancel','settings','smtpCheck') OR e.action LIKE 'policy.%' ORDER BY e.recorded_at DESC LIMIT 20",
         )
       ).rows;
       return { mode, settings, accounts, invites, audit };

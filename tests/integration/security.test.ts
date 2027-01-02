@@ -422,3 +422,48 @@ test("ID15 last slot preserves the losing invitation and existing garden zones",
     await f.close();
   }
 }, 20000);
+
+test("ID12.2 diagnostics are private and SMTP verification never exposes secrets", async () => {
+  const f = await fixture();
+  try {
+    vi.stubEnv("SMTP_CONFIG_FILE", undefined);
+    const a = await f.cookie();
+    const post = (Cookie: string, body: object = {}) =>
+      f.api
+        .post("/api/v1/admin/smtp/verify")
+        .set({ ...f.headers, Cookie })
+        .send(body);
+    const read = (Cookie: string) =>
+      f.api.get("/api/v1/admin/diagnostics").set({ Cookie });
+    await f.api
+      .post("/api/v1/admin/create")
+      .set({ ...f.headers, Cookie: a })
+      .send({ login: "bob", password: f.password })
+      .expect(200);
+    const b = await f.cookie("bob");
+    await read(b).expect(403);
+    await post(b).expect(403);
+    const { body } = await read(a).expect(200);
+    expect(body).toMatchObject({
+      smtp: "disabled",
+      active: 2,
+      blocked: 0,
+      pending: 0,
+    });
+    expect(body.databaseBytes).toBeGreaterThan(0);
+    expect(body.rssBytes).toBeGreaterThan(0);
+    expect(body.storage.total).toBeGreaterThan(0);
+    expect(body.storage.available).toBeLessThanOrEqual(body.storage.total);
+    expect(JSON.stringify(body)).not.toContain("alice");
+    await post(a).expect(200, { status: "disabled" });
+    await post(a, { host: "invalid.example" }).expect(400);
+    vi.stubEnv("SMTP_CONFIG_FILE", "/missing/" + f.password);
+    await post(a).expect(200, { status: "invalid" });
+    expect((await read(a)).body.smtp).toBe("invalid");
+    await f.db.query("UPDATE sessions SET created_at=now()-interval '1 hour'");
+    await post(a).expect(403);
+  } finally {
+    vi.unstubAllEnvs();
+    await f.close();
+  }
+}, 20000);

@@ -263,3 +263,26 @@ export const adminOverview = z.strictObject({
   ),
 });
 export const invitation = z.strictObject({ token: z.hex().length(64) });
+
+export const mailState = z.enum(["disabled", "invalid", "configured"]);
+export const mailCheck = z.strictObject({
+  status: z.enum(["disabled", "invalid", "verified", "authFailed", "failed"]),
+});
+export const diagnostics = z.strictObject({
+  version: z.string(),
+  uptimeSeconds: z.number().int().nonnegative(),
+  rssBytes: z.number().nonnegative(),
+  databaseBytes: z.number().nonnegative(),
+  queryMs: z.number().nonnegative(),
+  storage: z
+    .strictObject({
+      total: z.number().positive(),
+      available: z.number().nonnegative(),
+    })
+    .nullable(),
+  active: z.number().nonnegative(),
+  blocked: z.number().nonnegative(),
+  pending: z.number().nonnegative(),
+  smtp: mailState,
+  checkedAt: z.iso.datetime(),
+});

@@ -1111,3 +1111,25 @@ dl > div.row {
 .account-row strong {
   min-width: 0;
 }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 12px;
+}
+.metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 16px;
+  background: var(--tint);
+  padding: 16px;
+}
+.metrics svg {
+  color: var(--accent);
+}
+.metrics strong {
+  font-size: 0.9rem;
+}
+.metrics span {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,4 +1,5 @@
 "use client";
+import { Diagnostics } from "./diagnostics";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -96,6 +97,7 @@ export function Admin({ login }: { login: string }) {
           {isError ? t("admin.error") : status}
         </p>
       )}
+      {data && !isError && <Diagnostics />}
       {data && (
         <div className="security-panels">
           <div className="stack">
